@@ -134,7 +134,17 @@ body:not(.quoting) .dock{display:none}
 .gifTools,#petFeatures{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:14px 0;font-size:14px}
 #petFeatures label{flex:1 1 44%;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer}
 #gifForm input,#petForm input{accent-color:var(--p);width:17px;height:17px;margin:0}
-#gifForm #copies{width:65px;height:38px;border:1px solid var(--line);border-radius:8px;text-align:center;font-size:16px}
+.gifTools{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-bottom:0}
+.gifTools label{min-height:44px;cursor:pointer}
+.gifQuantity{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.gifCount{display:flex;align-items:center;border:1px solid #ded8ef;border-radius:12px}
+.gifCount button{width:44px;height:44px;padding:0;color:var(--p);font-size:22px;background:#f5f1ff;touch-action:manipulation}
+.gifCount button:disabled{color:#aaa4bb;background:#faf9fc;cursor:default}
+.gifCount button:active:not(:disabled){background:#e6dcff}
+#gifForm #copies{width:50px;height:42px;padding:0;border:0;text-align:center;font-size:16px;appearance:textfield;-moz-appearance:textfield}
+#copies::-webkit-inner-spin-button,#copies::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#splitHint{grid-column:1/-1;line-height:1.6;color:#69647d}
+@media(max-width:365px){.gifTools{grid-template-columns:auto auto;gap:4px;font-size:13px}.gifTools label{gap:5px}}
 @media(max-width:590px){#modes{width:100%}#modes button{padding:0 4px;font-size:13px}#gifForm table{border-spacing:2px}#gifForm th,#gifForm td button{font-size:clamp(11px,3.2vw,14px)}#gifForm th:first-child{width:23%}#petFeatures label{padding:9px}}
 </style></head>
 <body><header><div class="wrap top"><strong><span class="brand"></span>Yoka Studio</strong><nav><a href="#services">服务价格</a><a href="#guide">委托指南</a><a href="#quote">算报价</a></nav></div></header>
@@ -186,7 +196,16 @@ body:not(.quoting) .dock{display:none}
 </div>
 <div id="gifForm" hidden>
 <table><caption>选择画幅和动作，可另选背景/氛围动态。<br>费用均为起步价，报价已含商用权。</caption><thead><tr><th>画幅</th><th>待机循环</th><th>加入个性动作</th><th>背景/氛围动态</th></tr></thead><tbody id="matrix"></tbody></table>
-<div class="gifTools"><label><input id="bg" type="checkbox">背景/氛围动态</label><label>动图数量<input type="number" inputmode="numeric" min="1" max="99" id="copies" value="1"></label></div>
+<div class="gifTools">
+<div class="gifQuantity"><label for="copies">动图数量</label><div class="gifCount">
+<button type="button" id="gifMinus" aria-label="减少动图数量">−</button>
+<input type="number" inputmode="numeric" min="1" max="99" id="copies" value="1">
+<button type="button" id="gifPlus" aria-label="增加动图数量">+</button>
+</div></div>
+<label><input id="bg" type="checkbox">背景/氛围动态</label>
+<label><input id="gifSplit" type="checkbox" aria-describedby="splitHint">需要拆分</label>
+<small id="splitHint">如需拆分，按复杂度另行报价。</small>
+</div>
 </div>
 <div id="petForm" hidden><p>基础绑定 ¥50 起，按复杂度浮动。勾选需要的额外功能，单价另行确认。</p><div id="petFeatures"><label><input type="checkbox" value="表情切换">表情切换</label><label><input type="checkbox" value="按键动作">按键动作</label><label><input type="checkbox" value="鼠标互动">鼠标互动</label><label><input type="checkbox" value="其他功能">其他功能</label></div></div>
 <fieldset id="trade"><legend>交易方式</legend>
@@ -315,6 +334,10 @@ function special(){
   lines.push([frames[frame]+' · '+actions[j]+' × '+n,n>1?money(c)+' / 张':'',money(c*n)])
  }
  const notes=['费用均为起步价，报价已含商用权。','最终价格及档期以沟通确认为准。']
+ if($('gifSplit').checked){
+  lines.push(['立绘拆分','按复杂度报价','另行报价'])
+  notes.unshift('拆分费用按复杂度另行报价，未计入预估总价。')
+ }
  if(custom)notes.unshift('其他需求另行报价，未计入合计。')
  return {lines,total:money(total),pay:[],notes}
 }
@@ -328,6 +351,13 @@ $('matrix').onclick=e=>{
  else action=j
  frame=i;drawPrices();update();$('matrix').querySelector('[data-pos="'+pos+'"]').focus({preventScroll:true})
 }
+$('gifSplit').onchange=update
+function stepCopies(delta){
+ $('copies').value=Math.max(1,Math.min(99,(qty($('copies').value)||1)+delta))
+ update()
+}
+$('gifMinus').onclick=()=>stepCopies(-1)
+$('gifPlus').onclick=()=>stepCopies(1)
 $('copies').oninput=update;$('copies').onblur=()=>{$('copies').value=qty($('copies').value)||1;update()}
 $('bg').onchange=()=>{drawPrices();update()};$('petFeatures').onchange=update
 function choose(next,t){
@@ -370,6 +400,9 @@ function estimate(){
  return {m,lines,lo,hi,pay,notes,total:range(lo,hi),extra,sub}
 }
 function update(){
+ const copies=qty($('copies').value)||1
+ $('gifMinus').disabled=copies<=1
+ $('gifPlus').disabled=copies>=99
  $('unit').textContent='CNY'
  const a=estimate()
  $('base').textContent=a.m?cash(a.m.base):a.total
@@ -409,7 +442,7 @@ $('request').oninput=update
 $('reset').onclick=()=>{
  $('online').checked=true;$('request').value=''
  if(mode==='rig'){counts.fill(0);$('type').selectedIndex=$('rush').selectedIndex=0;$('layers').value='';renderRows()}
- if(mode==='gif'){action=frame=0;$('bg').checked=false;$('copies').value=1;drawPrices()}
+ if(mode==='gif'){action=frame=0;$('gifSplit').checked=$('bg').checked=false;$('copies').value=1;drawPrices()}
  if(mode==='pet')petChecks.forEach(c=>c.checked=false)
  update()
 }
