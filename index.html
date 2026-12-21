@@ -121,12 +121,12 @@ body:not(.quoting) .dock{display:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 [hidden]{display:none!important}#quote{scroll-margin-top:16px;margin-bottom:14px}#quote h2{font-size:clamp(17px,4.9vw,23px)!important}
-#modes,.market{display:flex;gap:5px;background:#efebfc;border-radius:13px;padding:5px;width:fit-content;margin-bottom:18px}
-#modes button,.market button{flex:1 0 auto;color:#61567c}
-#modes [aria-pressed=true],.market [aria-pressed=true]{background:white;color:#7046de;box-shadow:0 2px 8px #40227712}
+#modes{display:flex;gap:5px;background:#efebfc;border-radius:13px;padding:5px;width:fit-content;margin-bottom:18px}
+#modes button{flex:1 0 auto;color:#61567c}
+#modes [aria-pressed=true]{background:white;color:#7046de;box-shadow:0 2px 8px #40227712}
 #terms,#gifForm,#petForm{width:100%;border-top:1px solid var(--line);padding-top:14px;margin:8px 0 0}
 #terms summary{cursor:pointer;color:var(--p);font-weight:600}#terms p{margin:12px 0 0}
-#petForm p,#fxNote,#gifForm caption{font-size:14px;line-height:1.7;color:#68647c;text-align:left;margin:0 0 12px}
+#petForm p,#gifForm caption{font-size:14px;line-height:1.7;color:#68647c;text-align:left;margin:0 0 12px}
 #gifForm table{width:100%;table-layout:fixed;border-spacing:3px;font-size:15px}
 #gifForm th{font-size:14px;font-weight:550;color:#625973}
 #gifForm td{padding:0}#gifForm td button{width:100%;padding:0;min-height:46px;border:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -135,7 +135,6 @@ body:not(.quoting) .dock{display:none}
 #petFeatures label{flex:1 1 44%;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer}
 #gifForm input,#petForm input{accent-color:var(--p);width:17px;height:17px;margin:0}
 #gifForm #copies{width:65px;height:38px;border:1px solid var(--line);border-radius:8px;text-align:center;font-size:16px}
-#gifForm .market{margin-bottom:12px}
 @media(max-width:590px){#modes{width:100%}#modes button{padding:0 4px;font-size:13px}#gifForm table{border-spacing:2px}#gifForm th,#gifForm td button{font-size:clamp(11px,3.2vw,14px)}#gifForm th:first-child{width:23%}#petFeatures label{padding:9px}}
 </style></head>
 <body><header><div class="wrap top"><strong><span class="brand"></span>Yoka Studio</strong><nav><a href="#services">服务价格</a><a href="#guide">委托指南</a><a href="#quote">算报价</a></nav></div></header>
@@ -164,7 +163,7 @@ body:not(.quoting) .dock{display:none}
 <a href="#quote" data-model="1">半身模型<span>¥3,500 起</span></a>
 <a href="#quote" data-model="2">Q 版模型<span>¥2,000 起</span></a></div>
 <div class="service"><h3><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 8.5v7l5.5-3.5z"/></svg></i>动图制作</h3>
-<p><strong style="color:var(--accent)">¥200 起</strong>，可选待机或个性动作。<br>支持加背景，可查看海外美元报价。</p>
+<p><strong style="color:var(--accent)">¥200 起</strong>，可选待机或个性动作。<br>可加背景，费用按画幅计算。</p>
 <a href="#quote" class="cta" data-mode="gif">估算动图价格</a></div>
 <div class="service"><h3><i data-i="pet"></i>桌宠绑定</h3>
 <p><strong style="color:var(--accent)">¥50 起</strong>，按复杂度浮动。<br>可以在「其他需求」里写下想要的表情和互动动作。</p>
@@ -186,8 +185,6 @@ body:not(.quoting) .dock{display:none}
 <div class="layerInfo">图层计费说明<span>超过 500 层后，每满 50 层加收 ¥100。</span></div>
 </div>
 <div id="gifForm" hidden>
-<div class="market"><button id="localPrice">国内 · CNY</button><button id="worldPrice">海外 · USD</button></div>
-<small id="fxNote"></small>
 <table><caption>选择画幅和动作，背景可选加</caption><thead><tr><th>画幅</th><th>待机</th><th>个性动作</th><th>加背景</th></tr></thead><tbody id="matrix"></tbody></table>
 <div class="gifTools"><label><input id="bg" type="checkbox">加背景</label><label>动图数量<input type="number" inputmode="numeric" min="1" max="99" id="copies" value="1"></label></div>
 </div>
@@ -297,12 +294,11 @@ function renderRows(){
  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{counts[i]=qty(counts[i]+Number(b.dataset.add));input.value=counts[i];update()})
  })
 }
-let mode='rig',usd=false,frame=0,action=0,rate=6.7038,dateFX='2026-12-18',statusFX='备用汇率'
+let mode='rig',frame=0,action=0
 const names={rig:'Live2D 建模',gif:'动图制作',pet:'桌宠绑定'},drafts={},payments={}
 const frames=['头像 / 胸像','半身（腰）','全身'],actions=['待机','个性动作','加背景'],rates=[[200,400,100],[600,800,200],[800,1200,300]]
-const currency=()=>mode==='gif'&&usd?'USD':'CNY'
-const unitPrice=(i,j)=>usd?Math.round(rates[i][j]*200/rate):rates[i][j]*100
-const money=c=>usd?'$'+(c/100).toFixed(2):cash(c/100)
+const unitPrice=(i,j)=>rates[i][j]
+const money=cash
 const petChecks=Array.from(document.querySelectorAll('#petFeatures input'))
 function special(){
  const custom=!!$('request').value.trim()
@@ -320,13 +316,9 @@ function special(){
  }
  const notes=['最终价格及档期以沟通确认为准。']
  if(custom)notes.unshift('其他需求另行报价，未计入合计。')
- if(usd)notes.push('参考汇率 1 USD = '+rate+' CNY（'+dateFX+'）')
  return {lines,total:money(total),pay:[],notes}
 }
 function drawPrices(){
- $('localPrice').setAttribute('aria-pressed',String(!usd));$('worldPrice').setAttribute('aria-pressed',String(usd))
- $('fxNote').hidden=!usd
- $('fxNote').textContent=statusFX+' · 1 USD = '+rate+' CNY（'+dateFX+'）'
  $('matrix').innerHTML=frames.map((f,i)=>'<tr><th scope="row">'+f+'</th>'+actions.map((a,j)=>'<td><button data-pos="'+i+j+'" aria-label="'+f+' '+a+' '+money(unitPrice(i,j))+'" aria-pressed="'+(i===frame&&(j===2?$('bg').checked:j===action))+'">'+money(unitPrice(i,j))+'</button></td>').join('')+'</tr>').join('')
 }
 $('matrix').onclick=e=>{
@@ -338,19 +330,6 @@ $('matrix').onclick=e=>{
 }
 $('copies').oninput=update;$('copies').onblur=()=>{$('copies').value=qty($('copies').value)||1;update()}
 $('bg').onchange=()=>{drawPrices();update()};$('petFeatures').onchange=update
-$('localPrice').onclick=()=>{usd=false;drawPrices();update()}
-$('worldPrice').onclick=async()=>{
- usd=true;drawPrices();update()
- if(statusFX!=='备用汇率')return
- statusFX='更新中，暂用备用汇率';drawPrices()
- try{
- const res=await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=CNY',{signal:AbortSignal.timeout(5500),referrerPolicy:'no-referrer'})
- const data=await res.json(),v=data.rates.CNY
- if(!res.ok||data.base!=='USD'||!Number.isFinite(v)||v<=0||!/^\d{4}-\d{2}-\d{2}$/.test(data.date)||data.date<dateFX)throw Error()
- rate=v;dateFX=data.date;statusFX='参考汇率'
- }catch{statusFX='备用汇率'}
- drawPrices();if(mode==='gif')update()
-}
 function choose(next,t){
  drafts[mode]=$('request').value;payments[mode]=$('offline').checked
  mode=next
@@ -391,7 +370,7 @@ function estimate(){
  return {m,lines,lo,hi,pay,notes,total:range(lo,hi),extra,sub}
 }
 function update(){
- $('unit').textContent=currency()
+ $('unit').textContent='CNY'
  const a=estimate()
  $('base').textContent=a.m?cash(a.m.base):a.total
  if(a.m)
@@ -416,7 +395,7 @@ function update(){
 }
 function brief(){
  const a=estimate()
- return ['瑶酱 Yoka · '+names[mode]+'需求','',...a.lines.map(([name,detail,val])=>name+(detail?' ('+detail+')':'')+' — '+val),$('request').value.trim(),'预估总价 · '+a.total+' '+currency(),...a.pay.map(x=>x.join(' — ')),'',...a.notes].join('\n')
+ return ['瑶酱 Yoka · '+names[mode]+'需求','',...a.lines.map(([name,detail,val])=>name+(detail?' ('+detail+')':'')+' — '+val),$('request').value.trim(),'预估总价 · '+a.total+' '+'CNY',...a.pay.map(x=>x.join(' — ')),'',...a.notes].join('\n')
 }
 $('copy').onclick=async()=>{
  const s=brief()
@@ -430,7 +409,7 @@ $('request').oninput=update
 $('reset').onclick=()=>{
  $('online').checked=true;$('request').value=''
  if(mode==='rig'){counts.fill(0);$('type').selectedIndex=$('rush').selectedIndex=0;$('layers').value='';renderRows()}
- if(mode==='gif'){action=frame=0;usd=false;$('bg').checked=false;$('copies').value=1;drawPrices()}
+ if(mode==='gif'){action=frame=0;$('bg').checked=false;$('copies').value=1;drawPrices()}
  if(mode==='pet')petChecks.forEach(c=>c.checked=false)
  update()
 }
@@ -487,7 +466,7 @@ renderRows();choose('rig')
   textAt(names[mode]+'预算',88,172,51,ink,700,'left',595)
   textAt('瑶酱 Yoka',90,240,28,muted,500,'left',570)
   textAt('项目明细',90,352,27,muted,600)
-  textAt(('金额')+'  /  '+currency(),988,352,26,muted,600,'right')
+  textAt(('金额')+'  /  '+'CNY',988,352,26,muted,600,'right')
   let y=392
   for(let r of page){
    box(88,y,904,2,0,light)
@@ -512,7 +491,7 @@ renderRows();choose('rig')
    notes.forEach(n=>{textAt(n,90,y,26,muted,500,'left',890);y+=40})
   }
   textAt('✦  Yoka Studio',90,height-80,25,purple,600)
-  textAt(pages.length>1?(index+1)+' / '+pages.length:'Live2D  ·  '+currency(),988,height-80,24,muted,500,'right')
+  textAt(pages.length>1?(index+1)+' / '+pages.length:'Live2D  ·  '+'CNY',988,height-80,24,muted,500,'right')
   return canvas.toDataURL('image/png')
  })
 }
@@ -532,7 +511,7 @@ $('picture').onclick=async()=>{
    link.href=href
    modal.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(href),30000),{once:true})
    img.alt='报价单第 '+(i+1)+' 页'
-   link.download='Yoka-'+currency()+'-'+'Estimate'+'-'+(i+1)+'.png'
+   link.download='Yoka-'+'CNY'+'-'+'Estimate'+'-'+(i+1)+'.png'
    link.className='primary';link.textContent='下载 PNG 图片'+(pages.length>1?' ('+(i+1)+'/'+pages.length+')':'')
    parent.append(link,img)
    if(navigator.share&&navigator.canShare){
