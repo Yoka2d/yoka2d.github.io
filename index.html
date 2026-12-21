@@ -146,6 +146,24 @@ body:not(.quoting) .dock{display:none}
 #splitHint{grid-column:1/-1;line-height:1.6;color:#69647d}
 @media(max-width:365px){.gifTools{grid-template-columns:auto auto;gap:4px;font-size:13px}.gifTools label{gap:5px}}
 @media(max-width:590px){#modes{width:100%}#modes button{padding:0 4px;font-size:13px}#gifForm table{border-spacing:2px}#gifForm th,#gifForm td button{font-size:clamp(11px,3.2vw,14px)}#gifForm th:first-child{width:23%}#petFeatures label{padding:9px}}
+#petForm .petGroup{border:0;padding:0;margin:16px 0;min-width:0}
+#petForm legend,#petFeatures b{padding:0;font-weight:600;font-size:15px;color:#38324b}
+.petPair,#petFeatures{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0}
+#petFeatures b{grid-column:1/-1;margin-top:7px}
+.petPair label,#petFeatures label{border:1px solid var(--line);border-radius:10px;padding:10px;min-height:46px;font-size:14px;cursor:pointer;line-height:1.5}
+.petPair label:has(:checked){border-color:#a78aec;background:#f5f1ff;color:#623bca}
+#petForm input{flex-shrink:0}
+#petForm #petHelp{margin:9px 0;color:#66528d}
+.petQty,.petFollow{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:15px;flex-wrap:wrap;margin:10px 0}
+#petForm #petCount{width:48px;height:42px;text-align:center;appearance:textfield;border:0;font-size:16px;padding:0}
+#petCount::-webkit-inner-spin-button,#petCount::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.petAdds label{min-height:44px;cursor:pointer;font-size:14px;flex-wrap:wrap}
+.petAdds small{margin-left:auto;color:#6945bb}
+#petForm details{padding:12px 0;border-top:1px solid var(--line);margin:0}
+#petForm summary{cursor:pointer;font-weight:600;color:var(--p);font-size:15px}
+#petForm h4,#petForm details p{margin:10px 0 5px}
+#petForm #petTrack{width:auto;max-width:100%;border:1px solid var(--line);padding:8px;border-radius:8px;appearance:auto;background:white}
+@media(max-width:480px){.petPair label,#petFeatures label{font-size:13px;padding:8px;gap:5px}.petPair{grid-template-columns:1fr}.petFollow{font-size:14px}}
 </style></head>
 <body><header><div class="wrap top"><strong><span class="brand"></span>Yoka Studio</strong><nav><a href="#services">服务价格</a><a href="#guide">委托指南</a><a href="#quote">算报价</a></nav></div></header>
 <div class="intro"><div class="wrap scene"><div class="bio">
@@ -176,7 +194,7 @@ body:not(.quoting) .dock{display:none}
 <p><strong style="color:var(--accent)">¥240 起</strong>，含商用权。<br>可选待机循环或加入个性动作，另可选配背景/氛围动态。</p>
 <a href="#quote" class="cta" data-mode="gif">估算动图价格</a></div>
 <div class="service"><h3><i data-i="pet"></i>桌宠绑定</h3>
-<p><strong style="color:var(--accent)">¥50 起</strong>，按复杂度浮动。<br>可以在「其他需求」里写下想要的表情和互动动作。</p>
+<p><strong style="color:var(--accent)">¥50 / 项</strong>，按触发内容数量计费。<br>支持已有模型绑定，也可提供拆分 PSD 委托建模。</p>
 <a href="#quote" data-mode="pet" class="cta">估算桌宠价格</a></div>
 </div></div>
 <div id="guide"><h2>委托指南</h2><ol>
@@ -207,7 +225,37 @@ body:not(.quoting) .dock{display:none}
 <small id="splitHint">如需拆分，按复杂度另行报价。</small>
 </div>
 </div>
-<div id="petForm" hidden><p>基础绑定 ¥50 起，按复杂度浮动。勾选需要的额外功能，单价另行确认。</p><div id="petFeatures"><label><input type="checkbox" value="表情切换">表情切换</label><label><input type="checkbox" value="按键动作">按键动作</label><label><input type="checkbox" value="鼠标互动">鼠标互动</label><label><input type="checkbox" value="其他功能">其他功能</label></div></div>
+<div id="petForm" hidden>
+<p>适用软件 <b>Live2DViewerEX</b>。请准备模型文件或拆分 PSD，并附上桌宠配置说明。</p>
+<fieldset class="petGroup"><legend>你能提供的文件</legend>
+<div class="petPair"><label><input type="radio" name="petSource" id="petReady" checked>已有 Live2D 模型</label><label><input type="radio" name="petSource" id="petPSD">只有拆分 PSD</label></div>
+<p id="petHelp"></p></fieldset>
+<div class="petQty"><label for="petCount">触发内容数量</label><div class="gifCount">
+<button type="button" id="petMinus" aria-label="减少触发内容数量">−</button>
+<input type="number" inputmode="numeric" id="petCount" min="1" max="99" value="1">
+<button type="button" id="petPlus" aria-label="增加触发内容数量">+</button></div></div>
+<p>每项触发内容 ¥50。同一区域可配置多项内容，请按实际触发内容填写数量。</p>
+<div class="petAdds">
+<label><input type="checkbox" id="petAnim">需要制作动画<small>按动画复杂度另计</small></label>
+<label id="vtsRow" hidden><input type="checkbox" id="petVTS">VTS 面捕适配<small>+¥100</small></label>
+</div>
+<details id="petPrefs"><summary>填写桌宠互动需求（选填）</summary>
+<p>以下选择用于整理配置说明，不会自动更改上方数量。播放已有动画无需勾选「需要制作动画」。</p>
+<label class="petFollow">鼠标跟踪方式<select id="petTrack"><option>待确认</option><option>鼠标按下时跟踪</option><option>自动跟踪</option><option>仅待机</option></select></label>
+<div id="petFeatures"><b>初始与闲置</b><label><input type="checkbox" value="加载初始动画">加载初始动画</label><label><input type="checkbox" value="闲置动画">闲置动画</label><b>触发方式</b><label><input type="checkbox" value="点击">点击</label><label><input type="checkbox" value="拖动">拖动</label><label><input type="checkbox" value="抚摸">抚摸</label><b>触发效果</b><label><input type="checkbox" value="切换表情">切换表情</label><label><input type="checkbox" value="播放动画">播放动画</label><label><input type="checkbox" value="切换手势 / 姿势">切换手势 / 姿势</label><label><input type="checkbox" value="播放语音">播放语音</label><label><input type="checkbox" value="显示文字">显示文字</label><b>其他功能</b><label><input type="checkbox" value="好感度系统">好感度系统</label><label><input type="checkbox" value="鼠标 / 桌面点击特效">鼠标 / 桌面点击特效</label></div>
+<p>请在「其他需求」中逐项写明触发区域、方式、效果和好感度变化。例如「点击脸颊 → 脸红并播放语音，好感度 +1」。</p></details>
+<details id="petGuide"><summary>桌宠绑定与约稿须知</summary>
+<h4>文件与费用</h4>
+<p>已有 Live2D 模型可直接配置桌宠，绑定按每项触发内容 ¥50 计算。若需新做动画，动画费按复杂度另计。只有拆分 PSD 时，建模费根据所需可动性另报，再加绑定费。如需同时适配 VTube Studio（VTS）面捕，另加 ¥100。</p>
+<h4>如何触发互动</h4>
+<p>任意图层都可指定为触发区域，例如脸颊、前发或尾巴。点击可直接触发；拖动时按住鼠标，移离该区域后松开；抚摸时按住鼠标，在区域内来回移动几次再松开。</p>
+<p>同一区域可设置多个效果，并指定各自的出现概率。可切换表情、播放动画、通过显示或隐藏图层切换手势或姿势，也可播放语音或显示文字。请提供对应的音频文件和文本。</p>
+<h4>加载、跟踪与闲置</h4>
+<p>模型加载时可播放初始动画。可选择按下鼠标时跟踪、自动跟踪或仅待机，也可设置鼠标与桌面点击特效。无操作一段时间后可自动播放闲置动画，等待时长可指定。</p>
+<h4>触发条件与好感度</h4>
+<p>可限制触发时段、指定生日或设置好感度范围，达到条件后解锁其他效果。好感度可设置初始值、最小值、最大值、待机每分钟增长值和每日奖励上限。每项效果均可独立设定好感度增加、减少或不变。</p>
+<p>请在配置说明中列出各区域的互动效果、出现概率、触发条件、好感度增减数值及跟踪方式。</p>
+</details></div>
 <fieldset id="trade"><legend>交易方式</legend>
 <label><input id="offline" name="trade" type="radio" value="offline">线下转账</label>
 <label><input id="online" name="trade" type="radio" value="online" checked>线上平台交易</label>
@@ -322,9 +370,17 @@ const petChecks=Array.from(document.querySelectorAll('#petFeatures input'))
 function special(){
  const custom=!!$('request').value.trim()
  if(mode==='pet'){
-  const selected=petChecks.filter(x=>x.checked),notes=['¥50 为基础起价，最终费用按复杂度确认。',$('offline').checked?'线下转账，不含手续费。':'线上平台交易，不含手续费。']
-  if(selected.length||custom)notes.unshift('额外需求另行报价，未计入合计。')
-  return {lines:[['桌宠绑定','','¥50 起'],...selected.map(x=>[x.value,'','另行报价'])],total:'¥50 起',pay:$('offline').checked?[['线下定金','¥50'],['预计尾款','¥0 起']]:[],notes}
+  const n=qty($('petCount').value)||1,psd=$('petPSD').checked,vts=psd&&$('petVTS').checked,anim=$('petAnim').checked
+  const total=n*50+(vts?100:0),suffix=psd||anim||custom?' 起':''
+  const lines=[['桌宠绑定 × '+n,(psd?'拆分 PSD':'已有 Live2D 模型')+' · ¥50 / 项',cash(n*50)]]
+  if(psd)lines.push(['桌宠建模','根据可动性报价','另行报价'])
+  if(anim)lines.push(['动画制作','根据动画复杂度报价','另行报价'])
+  if(vts)lines.push(['VTS 面捕适配','',cash(100)])
+  const config=petChecks.filter(x=>x.checked).map(x=>x.value)
+  if($('petTrack').selectedIndex)config.unshift($('petTrack').value)
+  const notes=['适用软件 Live2DViewerEX，最终费用以配置说明确认为准。',$('offline').checked?'线下转账，不含手续费。':'线上平台交易，不含手续费。']
+  if(suffix)notes.unshift('另行报价及补充需求的费用未计入预估总价。')
+  return {lines,config:config.join('、'),total:cash(total)+suffix,pay:$('offline').checked?[['线下定金','¥50'],['预计尾款',cash(total-50)+suffix]]:[],notes}
  }
  const n=qty($('copies').value)||1,lines=[]
  let total=0
@@ -359,13 +415,21 @@ function stepCopies(delta){
 $('gifMinus').onclick=()=>stepCopies(-1)
 $('gifPlus').onclick=()=>stepCopies(1)
 $('copies').oninput=update;$('copies').onblur=()=>{$('copies').value=qty($('copies').value)||1;update()}
-$('bg').onchange=()=>{drawPrices();update()};$('petFeatures').onchange=update
+$('bg').onchange=()=>{drawPrices();update()};$('petForm').onchange=update
+$('petCount').oninput=update
+$('petCount').onblur=()=>{$('petCount').value=qty($('petCount').value)||1;update()}
+function changePetCount(delta){
+ $('petCount').value=Math.max(1,Math.min(99,(qty($('petCount').value)||1)+delta))
+ update()
+}
+$('petMinus').onclick=()=>changePetCount(-1)
+$('petPlus').onclick=()=>changePetCount(1)
 function choose(next,t){
  drafts[mode]=$('request').value;payments[mode]=$('offline').checked
  mode=next
  if(t!=null)$('type').selectedIndex=Number(t)
  $('request').value=drafts[mode]||'';$(payments[mode]?'offline':'online').checked=true
- $('request').placeholder={rig:'例如：特殊动作、服装适配或期望交期',gif:'请描述动作、时长、循环方式、用途和期望交期',pet:'请描述桌宠的表情、互动方式和期望交期'}[mode]
+ $('request').placeholder={rig:'例如：特殊动作、服装适配或期望交期',gif:'请描述动作、时长、循环方式、用途和期望交期',pet:'例如：抚摸前发 → 眯眼微笑，好感度 +2。请注明各区域的效果、概率、限制条件和期望交期。'}[mode]
  for(const key in names)$(key+'Form').hidden=key!==mode
  $('terms').hidden=document.querySelector('.options').hidden=mode!=='rig'
  $('trade').hidden=mode==='gif'
@@ -400,6 +464,13 @@ function estimate(){
  return {m,lines,lo,hi,pay,notes,total:range(lo,hi),extra,sub}
 }
 function update(){
+ if(mode==='pet'){
+  const n=qty($('petCount').value)||1
+  $('petMinus').disabled=n<=1
+  $('petPlus').disabled=n>=99
+  $('vtsRow').hidden=!$('petPSD').checked
+  $('petHelp').textContent=$('petPSD').checked?'需先制作模型，建模费按所需可动性另行报价。':'提供完成的模型文件即可绑定。如需新做动画，请在下方勾选。'
+ }
  const copies=qty($('copies').value)||1
  $('gifMinus').disabled=copies<=1
  $('gifPlus').disabled=copies>=99
@@ -423,12 +494,13 @@ function update(){
  if(a.m?.layer)summary.push(['图层加收',cash(a.m.layer)])
  if(a.m?.nda||a.m?.max)summary.push(['插档加收',range(a.lo-a.sub,a.hi-a.sub)])
  $('details').innerHTML=summary.map(html).join('')
+ if(a.config)$('details').innerHTML+='<p style="font-size:14px;color:#66528d;line-height:1.7">互动需求 · '+esc(a.config)+'</p>'
  $('pay').innerHTML=a.pay.map(html).join('')
  $('tip').textContent=a.notes.join(' ')
 }
 function brief(){
  const a=estimate()
- return ['瑶酱 Yoka · '+names[mode]+'需求','',...a.lines.map(([name,detail,val])=>name+(detail?' ('+detail+')':'')+' — '+val),$('request').value.trim(),'预估总价 · '+a.total+' '+'CNY',...a.pay.map(x=>x.join(' — ')),'',...a.notes].join('\n')
+ return ['瑶酱 Yoka · '+names[mode]+'需求','',...a.lines.map(([name,detail,val])=>name+(detail?' ('+detail+')':'')+' — '+val),...(a.config?['互动需求 · '+a.config]:[]),$('request').value.trim(),'预估总价 · '+a.total+' '+'CNY',...a.pay.map(x=>x.join(' — ')),'',...a.notes].join('\n')
 }
 $('copy').onclick=async()=>{
  const s=brief()
@@ -443,7 +515,10 @@ $('reset').onclick=()=>{
  $('online').checked=true;$('request').value=''
  if(mode==='rig'){counts.fill(0);$('type').selectedIndex=$('rush').selectedIndex=0;$('layers').value='';renderRows()}
  if(mode==='gif'){action=frame=0;$('gifSplit').checked=$('bg').checked=false;$('copies').value=1;drawPrices()}
- if(mode==='pet')petChecks.forEach(c=>c.checked=false)
+ if(mode==='pet'){
+ $('petReady').checked=true;$('petTrack').selectedIndex=0;$('petCount').value=1
+ ;[...petChecks,$('petVTS'),$('petAnim')].forEach(c=>c.checked=false)
+ }
  update()
 }
 renderRows();choose('rig')
@@ -478,6 +553,7 @@ renderRows();choose('rig')
   }
  }
  a.lines.forEach(l=>row(...l))
+ if(a.config)row('互动需求',a.config,'')
  if($('request').value.trim())row('其他需求',$('request').value.trim(),'')
  const notes=a.notes
  let pages=[[]],used=0
