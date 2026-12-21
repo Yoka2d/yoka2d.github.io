@@ -162,8 +162,32 @@ body:not(.quoting) .dock{display:none}
 #petForm details{padding:12px 0;border-top:1px solid var(--line);margin:0}
 #petForm summary{cursor:pointer;font-weight:600;color:var(--p);font-size:15px}
 #petForm h4,#petForm details p{margin:10px 0 5px}
-#petForm #petTrack{width:auto;max-width:100%;border:1px solid var(--line);padding:8px;border-radius:8px;appearance:auto;background:white}
+
 @media(max-width:480px){.petPair label,#petFeatures label{font-size:13px;padding:8px;gap:5px}.petPair{grid-template-columns:1fr}.petFollow{font-size:14px}}
+#petPrefs h4{font-size:16px;margin:15px 0 8px}
+#petFeatures label:last-child{grid-column:1/-1}
+#petForm .trigger,#bondSystem{padding:14px;margin:12px 0;border:1px solid #e4dcf7;background:#fcfbff;border-radius:14px;font-size:14px;min-width:0}
+#petForm .trigger summary{overflow-wrap:anywhere}
+#petForm .trigger[open] summary{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.trigger fieldset{margin:14px 0;padding:0;border:0;min-width:0}
+.trigger legend{margin-bottom:4px}
+.trigger label{cursor:pointer;min-height:40px;gap:7px}
+#petForm #petPrefs input[type=text]{width:100%;min-width:0;flex-shrink:1;font-size:16px;padding:8px 10px;border-radius:9px;border:1px solid #ded9eb;background:white;height:42px}
+#petForm #petPrefs input:disabled{background:#f2f1f7;border-color:#efedf5;color:#958fa6}
+#petForm #petPrefs input:disabled::placeholder{color:transparent}
+#petForm #petPrefs input:focus-visible{outline:2px solid #ab8beb;outline-offset:1px}
+.methods{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.methods label{justify-content:center;border:1px solid var(--line);border-radius:9px;background:white}
+.methods label:has(:checked){background:#f1ebff;color:#6742bf;border-color:#b8a4ef}
+.effect,.zoneLabel,.deltaLabel{display:grid;grid-template-columns:102px minmax(0,1fr);gap:6px;align-items:center;margin-top:7px}
+.bondTitle{border-top:1px solid var(--line);padding-top:9px;font-weight:600;color:var(--p)}
+.bondRange{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:7px 0}
+.bondRange label{display:grid;min-width:0;gap:5px;color:#645b79}
+.warn{color:#af3654;line-height:1.6}.warn:empty{display:none}
+#petSummary{overflow-wrap:anywhere;max-height:230px;overflow:auto}
+#petSummary summary{cursor:pointer;color:var(--p)}
+#petSummary p{margin:6px 0;white-space:pre-line}
+@media(max-width:420px){#petForm .trigger{padding:11px}.effect,.zoneLabel,.deltaLabel{grid-template-columns:88px minmax(0,1fr)}.methods label{gap:4px}}
 </style></head>
 <body><header><div class="wrap top"><strong><span class="brand"></span>Yoka Studio</strong><nav><a href="#services">服务价格</a><a href="#guide">委托指南</a><a href="#quote">算报价</a></nav></div></header>
 <div class="intro"><div class="wrap scene"><div class="bio">
@@ -239,22 +263,40 @@ body:not(.quoting) .dock{display:none}
 <label><input type="checkbox" id="petAnim">需要制作动画<small>按动画复杂度另计</small></label>
 <label id="vtsRow" hidden><input type="checkbox" id="petVTS">VTS 面捕适配<small>+¥100</small></label>
 </div>
-<details id="petPrefs"><summary>填写桌宠互动需求（选填）</summary>
-<p>以下选择用于整理配置说明，不会自动更改上方数量。播放已有动画无需勾选「需要制作动画」。</p>
-<label class="petFollow">鼠标跟踪方式<select id="petTrack"><option>待确认</option><option>鼠标按下时跟踪</option><option>自动跟踪</option><option>仅待机</option></select></label>
-<div id="petFeatures"><b>初始与闲置</b><label><input type="checkbox" value="加载初始动画">加载初始动画</label><label><input type="checkbox" value="闲置动画">闲置动画</label><b>触发方式</b><label><input type="checkbox" value="点击">点击</label><label><input type="checkbox" value="拖动">拖动</label><label><input type="checkbox" value="抚摸">抚摸</label><b>触发效果</b><label><input type="checkbox" value="切换表情">切换表情</label><label><input type="checkbox" value="播放动画">播放动画</label><label><input type="checkbox" value="切换手势 / 姿势">切换手势 / 姿势</label><label><input type="checkbox" value="播放语音">播放语音</label><label><input type="checkbox" value="显示文字">显示文字</label><b>其他功能</b><label><input type="checkbox" value="好感度系统">好感度系统</label><label><input type="checkbox" value="鼠标 / 桌面点击特效">鼠标 / 桌面点击特效</label></div>
-<p>请在「其他需求」中逐项写明触发区域、方式、效果和好感度变化。例如「点击脸颊 → 脸红并播放语音，好感度 +1」。</p></details>
+<div id="petPrefs">
+<h4>全局设置</h4>
+<div id="petFeatures"><label><input type="checkbox" value="加载初始动画">加载初始动画</label><label><input type="checkbox" value="闲置动画">闲置动画</label><label><input type="checkbox" value="鼠标与桌面点击特效">鼠标与桌面点击特效</label></div>
+<h4>桌宠互动需求</h4>
+<p>每项触发内容填写一张表。同一次触发可组合多个效果，按一项计费。</p>
+<div id="triggers"></div>
+<div id="bondSystem" hidden><h4>全局好感度范围</h4><div class="bondRange"><label>最低数值<input class="lo" type="text" maxlength="12" placeholder="如 10"></label><label>最高数值<input class="hi" type="text" maxlength="12" placeholder="如 50"></label></div><small class="warn" role="status"></small></div>
+</div>
+<template id="triggerTemplate">
+<details class="trigger" open><summary></summary>
+<label class="zoneLabel">触发区域<input class="zone" type="text" placeholder="如腮红、脸颊、头顶" maxlength="80"></label>
+<fieldset><legend>触发方式</legend><div class="methods"><label><input type="checkbox" value="点击">点击</label><label><input type="checkbox" value="拖动">拖动</label><label><input type="checkbox" value="抚摸">抚摸</label></div></fieldset>
+<fieldset><legend>触发效果</legend><small>可多选</small>
+<div class="effect"><label><input type="checkbox" value="切换表情">切换表情</label><input type="text" maxlength="200" aria-label="切换表情内容" disabled placeholder="如脸红、眯眼笑"></div><div class="effect"><label><input type="checkbox" value="播放动画">播放动画</label><input type="text" maxlength="200" aria-label="播放动画内容" disabled placeholder="如尾巴摇摆"></div><div class="effect"><label><input type="checkbox" value="切换手势">切换手势</label><input type="text" maxlength="200" aria-label="切换手势内容" disabled placeholder="如比心、挥手"></div><div class="effect"><label><input type="checkbox" value="播放语音">播放语音</label><input type="text" maxlength="200" aria-label="播放语音内容" disabled placeholder="语音内容或文件名"></div><div class="effect"><label><input type="checkbox" value="显示文字">显示文字</label><input type="text" maxlength="200" aria-label="显示文字内容" disabled placeholder="填写要显示的文字"></div>
+</fieldset>
+<label class="bondTitle"><input type="checkbox" class="bond">好感度系统</label>
+<div class="bondSettings" hidden>
+<label><input type="checkbox" class="limit">仅在指定好感度范围内触发</label>
+<div class="bondRange"><label>触发下限<input class="lo" type="text" maxlength="12" placeholder="如 10"></label><label>触发上限<input class="hi" type="text" maxlength="12" placeholder="如 50"></label></div>
+<label><input type="checkbox" class="change">触发后改变好感度</label>
+<label class="deltaLabel">好感度变化<input class="delta" type="text" maxlength="12" placeholder="如 +5 或 -3"></label>
+<small class="warn" role="status"></small></div>
+</details></template>
 <details id="petGuide"><summary>桌宠绑定与约稿须知</summary>
 <h4>文件与费用</h4>
 <p>已有 Live2D 模型可直接配置桌宠，绑定按每项触发内容 ¥50 计算。若需新做动画，动画费按复杂度另计。只有拆分 PSD 时，建模费根据所需可动性另报，再加绑定费。如需同时适配 VTube Studio（VTS）面捕，另加 ¥100。</p>
 <h4>如何触发互动</h4>
 <p>任意图层都可指定为触发区域，例如脸颊、前发或尾巴。点击可直接触发；拖动时按住鼠标，移离该区域后松开；抚摸时按住鼠标，在区域内来回移动几次再松开。</p>
 <p>同一区域可设置多个效果，并指定各自的出现概率。可切换表情、播放动画、通过显示或隐藏图层切换手势或姿势，也可播放语音或显示文字。请提供对应的音频文件和文本。</p>
-<h4>加载、跟踪与闲置</h4>
-<p>模型加载时可播放初始动画。可选择按下鼠标时跟踪、自动跟踪或仅待机，也可设置鼠标与桌面点击特效。无操作一段时间后可自动播放闲置动画，等待时长可指定。</p>
+<h4>加载、闲置与点击特效</h4>
+<p>模型加载时可播放初始动画。可设置鼠标与桌面点击特效。无操作一段时间后可自动播放闲置动画，等待时长可指定。</p>
 <h4>触发条件与好感度</h4>
 <p>可限制触发时段、指定生日或设置好感度范围，达到条件后解锁其他效果。好感度可设置初始值、最小值、最大值、待机每分钟增长值和每日奖励上限。每项效果均可独立设定好感度增加、减少或不变。</p>
-<p>请在配置说明中列出各区域的互动效果、出现概率、触发条件、好感度增减数值及跟踪方式。</p>
+<p>请在配置说明中列出各区域的互动效果、出现概率、触发条件、好感度增减数值。</p>
 </details></div>
 <fieldset id="trade"><legend>交易方式</legend>
 <label><input id="offline" name="trade" type="radio" value="offline">线下转账</label>
@@ -367,6 +409,74 @@ const frames=['头像 / 胸像','半身（腰）','全身'],actions=['待机循�
 const unitPrice=(i,j)=>rates[i][j]
 const money=cash
 const petChecks=Array.from(document.querySelectorAll('#petFeatures input'))
+const triggerCache=[]
+function syncTriggers(n){
+ const host=$('triggers')
+ while(host.children.length>n)host.lastElementChild.remove()
+ while(host.children.length<n){
+  const i=host.children.length
+  if(!triggerCache[i])triggerCache[i]=$('triggerTemplate').content.firstElementChild.cloneNode(true)
+  host.append(triggerCache[i])
+ }
+}
+function petConfig(n){
+ syncTriggers(n)
+ const entries=[],globals=petChecks.filter(x=>x.checked).map(x=>x.value)
+ if(globals.length)entries.push(['全局设置',globals.join('、')])
+ const active=triggerCache.slice(0,n)
+ const useBond=active.some(c=>c.querySelector('.bond').checked)
+ $('bondSystem').hidden=!useBond
+ function number(input){
+  const value=input.value.trim()
+  const ok=/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(value)
+  input.setAttribute('aria-invalid',String(!!value&&!ok))
+  return ok?Number(value):null
+ }
+ function bounds(el){
+  const lo=number(el.querySelector('.lo')),hi=number(el.querySelector('.hi'))
+  const warn=lo===null||hi===null?'请填写上下限数字。':lo>hi?'下限不能高于上限。':''
+  return {lo,hi,warn,text:warn?'待确认':lo+' 至 '+hi}
+ }
+ const system=useBond?bounds($('bondSystem')):null
+ $('bondSystem').querySelector('.warn').textContent=system?.warn||''
+ active.forEach((card,i)=>{
+  const q=k=>card.querySelector(k),area=q('.zone').value.trim(),parts=[]
+  const title='触发 '+(i+1)+' · '+(area||'区域待填写')
+  q('summary').textContent=title
+  const ways=Array.from(card.querySelectorAll('.methods input:checked'),x=>x.value)
+  parts.push('方式：'+(ways.join('、')||'待确认'))
+  card.querySelectorAll('.effect').forEach(el=>{
+   const check=el.querySelector('input'),field=el.lastElementChild
+   field.disabled=!check.checked
+   if(check.checked)parts.push(check.value+'：'+(field.value.trim()||'待补充'))
+  })
+  const enabled=q('.bond').checked,limited=q('.limit').checked,changed=q('.change').checked
+  q('.bondSettings').hidden=!enabled
+  q('.bondRange').hidden=!limited
+  q('.deltaLabel').hidden=!changed
+  const warnings=[]
+  if(enabled){
+   let limit='不限'
+   if(limited){
+    const b=bounds(card)
+    limit=b.text
+    if(b.warn)warnings.push(b.warn)
+    else if(!system.warn&&(b.lo<system.lo||b.hi>system.hi)){warnings.push('触发范围超出全局好感度范围。');limit+='（请核对）'}
+   }
+   let delta='不变'
+   if(changed){
+    const v=number(q('.delta'))
+    if(v===null){warnings.push('请填写好感度变化值，可填正数或负数。');delta='待确认'}
+    else delta=(v>0?'+':'')+v
+   }
+   parts.push('好感度范围：'+limit+'，变化：'+delta)
+  }
+  q('.warn').textContent=warnings.join(' ')
+  entries.push([title,parts.join('\n')])
+ })
+ if(system)entries.push(['全局好感度范围',system.text])
+ return entries
+}
 function special(){
  const custom=!!$('request').value.trim()
  if(mode==='pet'){
@@ -376,11 +486,10 @@ function special(){
   if(psd)lines.push(['桌宠建模','根据可动性报价','另行报价'])
   if(anim)lines.push(['动画制作','根据动画复杂度报价','另行报价'])
   if(vts)lines.push(['VTS 面捕适配','',cash(100)])
-  const config=petChecks.filter(x=>x.checked).map(x=>x.value)
-  if($('petTrack').selectedIndex)config.unshift($('petTrack').value)
+  const config=petConfig(n)
   const notes=['适用软件 Live2DViewerEX，最终费用以配置说明确认为准。',$('offline').checked?'线下转账，不含手续费。':'线上平台交易，不含手续费。']
   if(suffix)notes.unshift('另行报价及补充需求的费用未计入预估总价。')
-  return {lines,config:config.join('、'),total:cash(total)+suffix,pay:$('offline').checked?[['线下定金','¥50'],['预计尾款',cash(total-50)+suffix]]:[],notes}
+  return {lines,config,total:cash(total)+suffix,pay:$('offline').checked?[['线下定金','¥50'],['预计尾款',cash(total-50)+suffix]]:[],notes}
  }
  const n=qty($('copies').value)||1,lines=[]
  let total=0
@@ -415,8 +524,8 @@ function stepCopies(delta){
 $('gifMinus').onclick=()=>stepCopies(-1)
 $('gifPlus').onclick=()=>stepCopies(1)
 $('copies').oninput=update;$('copies').onblur=()=>{$('copies').value=qty($('copies').value)||1;update()}
-$('bg').onchange=()=>{drawPrices();update()};$('petForm').onchange=update
-$('petCount').oninput=update
+$('bg').onchange=()=>{drawPrices();update()};$('petForm').oninput=update
+
 $('petCount').onblur=()=>{$('petCount').value=qty($('petCount').value)||1;update()}
 function changePetCount(delta){
  $('petCount').value=Math.max(1,Math.min(99,(qty($('petCount').value)||1)+delta))
@@ -429,7 +538,7 @@ function choose(next,t){
  mode=next
  if(t!=null)$('type').selectedIndex=Number(t)
  $('request').value=drafts[mode]||'';$(payments[mode]?'offline':'online').checked=true
- $('request').placeholder={rig:'例如：特殊动作、服装适配或期望交期',gif:'请描述动作、时长、循环方式、用途和期望交期',pet:'例如：抚摸前发 → 眯眼微笑，好感度 +2。请注明各区域的效果、概率、限制条件和期望交期。'}[mode]
+ $('request').placeholder={rig:'例如：特殊动作、服装适配或期望交期',gif:'请描述动作、时长、循环方式、用途和期望交期',pet:'可补充各项触发的出现概率、时间限制、闲置时长及期望交期。'}[mode]
  for(const key in names)$(key+'Form').hidden=key!==mode
  $('terms').hidden=document.querySelector('.options').hidden=mode!=='rig'
  $('trade').hidden=mode==='gif'
@@ -489,18 +598,22 @@ function update(){
  $('total').textContent=a.total.replace(' – ',' –\n')
  $('total').classList.toggle('range',a.lo!==a.hi||a.total.length>8)
  $('mini').textContent=a.total
+ const wasOpen=$('petSummary')?.open
  const html=([key,val])=>'<div class="line"><span>'+esc(key)+'</span><b>'+esc(val)+'</b></div>'
  let summary=!a.m?a.lines.map(([k,h,v])=>[k,v]):[ [a.m.title,cash(a.m.base)],['附加项目',cash(a.extra)]]
  if(a.m?.layer)summary.push(['图层加收',cash(a.m.layer)])
  if(a.m?.nda||a.m?.max)summary.push(['插档加收',range(a.lo-a.sub,a.hi-a.sub)])
  $('details').innerHTML=summary.map(html).join('')
- if(a.config)$('details').innerHTML+='<p style="font-size:14px;color:#66528d;line-height:1.7">互动需求 · '+esc(a.config)+'</p>'
+ if(a.config){
+  const open=wasOpen
+  $('details').insertAdjacentHTML('beforeend','<details id="petSummary"'+(open?' open':'')+'><summary>查看互动需求</summary>'+a.config.map(([title,sub])=>'<p><b>'+esc(title)+'</b><br>'+esc(sub)+'</p>').join('')+'</details>')
+ }
  $('pay').innerHTML=a.pay.map(html).join('')
  $('tip').textContent=a.notes.join(' ')
 }
 function brief(){
  const a=estimate()
- return ['瑶酱 Yoka · '+names[mode]+'需求','',...a.lines.map(([name,detail,val])=>name+(detail?' ('+detail+')':'')+' — '+val),...(a.config?['互动需求 · '+a.config]:[]),$('request').value.trim(),'预估总价 · '+a.total+' '+'CNY',...a.pay.map(x=>x.join(' — ')),'',...a.notes].join('\n')
+ return ['瑶酱 Yoka · '+names[mode]+'需求','',...a.lines.map(([name,detail,val])=>name+(detail?' ('+detail+')':'')+' — '+val),...(a.config||[]).map(([title,sub])=>'\n'+title+'\n'+sub),$('request').value.trim(),'预估总价 · '+a.total+' '+'CNY',...a.pay.map(x=>x.join(' — ')),'',...a.notes].join('\n')
 }
 $('copy').onclick=async()=>{
  const s=brief()
@@ -516,7 +629,7 @@ $('reset').onclick=()=>{
  if(mode==='rig'){counts.fill(0);$('type').selectedIndex=$('rush').selectedIndex=0;$('layers').value='';renderRows()}
  if(mode==='gif'){action=frame=0;$('gifSplit').checked=$('bg').checked=false;$('copies').value=1;drawPrices()}
  if(mode==='pet'){
- $('petReady').checked=true;$('petTrack').selectedIndex=0;$('petCount').value=1
+ $('petReady').checked=true;$('triggers').replaceChildren();triggerCache.length=0;$('bondSystem').querySelectorAll('input').forEach(x=>x.value='');$('petCount').value=1
  ;[...petChecks,$('petVTS'),$('petAnim')].forEach(c=>c.checked=false)
  }
  update()
@@ -553,7 +666,7 @@ renderRows();choose('rig')
   }
  }
  a.lines.forEach(l=>row(...l))
- if(a.config)row('互动需求',a.config,'')
+ if(a.config)a.config.forEach(([title,sub])=>row(title,sub,''))
  if($('request').value.trim())row('其他需求',$('request').value.trim(),'')
  const notes=a.notes
  let pages=[[]],used=0
