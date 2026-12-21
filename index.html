@@ -188,6 +188,22 @@ body:not(.quoting) .dock{display:none}
 #petSummary summary{cursor:pointer;color:var(--p)}
 #petSummary p{margin:6px 0;white-space:pre-line}
 @media(max-width:420px){#petForm .trigger{padding:11px}.effect,.zoneLabel,.deltaLabel{grid-template-columns:88px minmax(0,1fr)}.methods label{gap:4px}}
+#petForm .petPair{grid-template-columns:repeat(auto-fit,minmax(min(100%,228px),1fr))}
+#vtsRow{padding:14px;background:#fff7ee;border:1px solid #f4dfc4;border-radius:12px;margin-bottom:18px;font-size:14px}
+#vtsRow strong{color:#964716;font-size:16px}
+#petForm #vtsRow p{margin:5px 0 10px}
+#vtsRow label{border-top:1px solid #f0dcc6;min-height:46px;cursor:pointer}
+#vtsRow b{margin-left:auto;color:var(--p)}
+#vtsRow small{color:#834d2e;line-height:1.6}
+#petFeatures{grid-template-columns:minmax(0,1fr)}
+#petForm .animSource{min-width:0;margin:0 0 6px;padding:9px 10px;border:0;border-left:3px solid #d9cbfe;background:#f6f3ff;border-radius:0 10px 10px 0}
+#petForm .animSource legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#petForm .animSource>div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#petForm .animSource label{min-height:42px;justify-content:center;border:1px solid #e6dff4;background:white;border-radius:9px;padding:4px;gap:5px;cursor:pointer;font-size:14px}
+#petForm .animSource label:has(:checked){background:#efe9ff;color:#6339bf;border-color:#a88cee}
+#petForm .animSource small{margin-top:6px;line-height:1.5;color:#695886}
+#petForm .effect+.animSource{margin-top:7px}
+@media(max-width:360px){#petForm .animSource label{font-size:12px}}
 </style></head>
 <body><header><div class="wrap top"><strong><span class="brand"></span>Yoka Studio</strong><nav><a href="#services">服务价格</a><a href="#guide">委托指南</a><a href="#quote">算报价</a></nav></div></header>
 <div class="intro"><div class="wrap scene"><div class="bio">
@@ -252,20 +268,23 @@ body:not(.quoting) .dock{display:none}
 <div id="petForm" hidden>
 <p>适用软件 <b>Live2DViewerEX</b>。请准备模型文件或拆分 PSD，并附上桌宠配置说明。</p>
 <fieldset class="petGroup"><legend>你能提供的文件</legend>
-<div class="petPair"><label><input type="radio" name="petSource" id="petReady" checked>已有 Live2D 模型</label><label><input type="radio" name="petSource" id="petPSD">只有拆分 PSD</label></div>
-<p id="petHelp"></p></fieldset>
+<div class="petPair"><label><input type="radio" name="petSource" id="petReady" checked>已有 Live2D 模型</label><label><input type="radio" name="petSource" id="petPSD">只有拆分 PSD（建模费另计）</label></div>
+<p id="petHelp">提供已完成的 Live2D 模型即可直接绑定。</p></fieldset>
+<div id="vtsRow" hidden>
+<strong>需先建模，建模费另行报价</strong>
+<p>建模费根据模型所需的可动性确定。桌宠绑定费按每项触发内容 ¥50 另计。</p>
+<label><input type="checkbox" id="petVTS">加购 VTS 面捕适配 <b>+¥100</b></label>
+<small>¥100 仅为 VTube Studio 面捕适配费，不含建模费。</small>
+</div>
 <div class="petQty"><label for="petCount">触发内容数量</label><div class="gifCount">
 <button type="button" id="petMinus" aria-label="减少触发内容数量">−</button>
 <input type="number" inputmode="numeric" id="petCount" min="1" max="99" value="1">
 <button type="button" id="petPlus" aria-label="增加触发内容数量">+</button></div></div>
 <p>每项触发内容 ¥50。同一区域可配置多项内容，请按实际触发内容填写数量。</p>
-<div class="petAdds">
-<label><input type="checkbox" id="petAnim">需要制作动画<small>按动画复杂度另计</small></label>
-<label id="vtsRow" hidden><input type="checkbox" id="petVTS">VTS 面捕适配<small>+¥100</small></label>
-</div>
+
 <div id="petPrefs">
 <h4>全局设置</h4>
-<div id="petFeatures"><label><input type="checkbox" value="加载初始动画">加载初始动画</label><label><input type="checkbox" value="闲置动画">闲置动画</label><label><input type="checkbox" value="鼠标与桌面点击特效">鼠标与桌面点击特效</label></div>
+<div id="petFeatures"><label><input type="checkbox" value="加载初始动画">加载初始动画</label><fieldset class="animSource" hidden><legend>初始动画来源</legend><div><label><input type="radio" name="startSource" value="已有动画">已有动画</label><label><input type="radio" name="startSource" value="需要制作">需要制作</label></div><small>请选择动画来源</small></fieldset><label><input type="checkbox" value="闲置动画">闲置动画</label><fieldset class="animSource" hidden><legend>闲置动画来源</legend><div><label><input type="radio" name="idleSource" value="已有动画">已有动画</label><label><input type="radio" name="idleSource" value="需要制作">需要制作</label></div><small>请选择动画来源</small></fieldset><label><input type="checkbox" value="鼠标与桌面点击特效">鼠标与桌面点击特效</label></div>
 <h4>桌宠互动需求</h4>
 <p>每项触发内容填写一张表。同一次触发可组合多个效果，按一项计费。</p>
 <div id="triggers"></div>
@@ -276,7 +295,7 @@ body:not(.quoting) .dock{display:none}
 <label class="zoneLabel">触发区域<input class="zone" type="text" placeholder="如腮红、脸颊、头顶" maxlength="80"></label>
 <fieldset><legend>触发方式</legend><div class="methods"><label><input type="checkbox" value="点击">点击</label><label><input type="checkbox" value="拖动">拖动</label><label><input type="checkbox" value="抚摸">抚摸</label></div></fieldset>
 <fieldset><legend>触发效果</legend><small>可多选</small>
-<div class="effect"><label><input type="checkbox" value="切换表情">切换表情</label><input type="text" maxlength="200" aria-label="切换表情内容" disabled placeholder="如脸红、眯眼笑"></div><div class="effect"><label><input type="checkbox" value="播放动画">播放动画</label><input type="text" maxlength="200" aria-label="播放动画内容" disabled placeholder="如尾巴摇摆"></div><div class="effect"><label><input type="checkbox" value="切换手势">切换手势</label><input type="text" maxlength="200" aria-label="切换手势内容" disabled placeholder="如比心、挥手"></div><div class="effect"><label><input type="checkbox" value="播放语音">播放语音</label><input type="text" maxlength="200" aria-label="播放语音内容" disabled placeholder="语音内容或文件名"></div><div class="effect"><label><input type="checkbox" value="显示文字">显示文字</label><input type="text" maxlength="200" aria-label="显示文字内容" disabled placeholder="填写要显示的文字"></div>
+<div class="effect"><label><input type="checkbox" value="切换表情">切换表情</label><input type="text" maxlength="200" aria-label="切换表情内容" disabled placeholder="如脸红、眯眼笑"></div><div class="effect"><label><input type="checkbox" value="播放动画">播放动画</label><input type="text" maxlength="200" aria-label="播放动画内容" disabled placeholder="如尾巴摇摆"></div><fieldset class="animSource" hidden><legend>播放动画来源</legend><div><label><input type="radio" name="triggerSource" value="已有动画">已有动画</label><label><input type="radio" name="triggerSource" value="需要制作">需要制作</label></div><small>请选择动画来源</small></fieldset><div class="effect"><label><input type="checkbox" value="切换手势">切换手势</label><input type="text" maxlength="200" aria-label="切换手势内容" disabled placeholder="如比心、挥手"></div><div class="effect"><label><input type="checkbox" value="播放语音">播放语音</label><input type="text" maxlength="200" aria-label="播放语音内容" disabled placeholder="语音内容或文件名"></div><div class="effect"><label><input type="checkbox" value="显示文字">显示文字</label><input type="text" maxlength="200" aria-label="显示文字内容" disabled placeholder="填写要显示的文字"></div>
 </fieldset>
 <label class="bondTitle"><input type="checkbox" class="bond">好感度系统</label>
 <div class="bondSettings" hidden>
@@ -288,7 +307,7 @@ body:not(.quoting) .dock{display:none}
 </details></template>
 <details id="petGuide"><summary>桌宠绑定与约稿须知</summary>
 <h4>文件与费用</h4>
-<p>已有 Live2D 模型可直接配置桌宠，绑定按每项触发内容 ¥50 计算。若需新做动画，动画费按复杂度另计。只有拆分 PSD 时，建模费根据所需可动性另报，再加绑定费。如需同时适配 VTube Studio（VTS）面捕，另加 ¥100。</p>
+<p>已有 Live2D 模型可直接配置桌宠，绑定按每项触发内容 ¥50 计算。若需新做动画，动画费按复杂度另计。只有拆分 PSD 时，建模费根据所需可动性另报，再加绑定费。如需同时适配 VTube Studio（VTS）面捕，另加 ¥100，此费用仅含面捕适配，不含建模费。</p>
 <h4>如何触发互动</h4>
 <p>任意图层都可指定为触发区域，例如脸颊、前发或尾巴。点击可直接触发；拖动时按住鼠标，移离该区域后松开；抚摸时按住鼠标，在区域内来回移动几次再松开。</p>
 <p>同一区域可设置多个效果，并指定各自的出现概率。可切换表情、播放动画、通过显示或隐藏图层切换手势或姿势，也可播放语音或显示文字。请提供对应的音频文件和文本。</p>
@@ -313,7 +332,7 @@ body:not(.quoting) .dock{display:none}
 <div id="rows"></div></article>
 <article class="extras"><label for="request">其他需求</label><textarea maxlength="500" id="request" placeholder="例如：特殊动作、服装适配或期望交期"></textarea><small>补充需求将随清单导出，费用另计。</small></article>
 </section>
-<aside id="summary"><article><div class="hero"><b>预估总价</b><div id="total" aria-live="polite"></div><img alt=""></div>
+<aside id="summary"><article><div class="hero"><b id="sumHeading">预估总价</b><div id="total" aria-live="polite"></div><img alt=""></div>
 <div class="summary"><div id="details"></div><div id="pay"></div><p id="tip"></p>
 <button id="copy" class="primary"><i data-i="copy"></i>复制需求清单</button><button id="picture">生成报价图片</button>
 <small class="privacy">请将清单或图片发给瑶酱 Yoka 确认，网站不会自动提交。</small>
@@ -408,20 +427,39 @@ const names={rig:'Live2D 建模',gif:'动图制作',pet:'桌宠绑定'},drafts={
 const frames=['头像 / 胸像','半身（腰）','全身'],actions=['待机循环','加入个性动作','背景/氛围动态'],rates=[[240,480,120],[720,960,240],[960,1440,360]]
 const unitPrice=(i,j)=>rates[i][j]
 const money=cash
-const petChecks=Array.from(document.querySelectorAll('#petFeatures input'))
+const petChecks=Array.from(document.querySelectorAll('#petFeatures input[type=checkbox]'))
 const triggerCache=[]
 function syncTriggers(n){
  const host=$('triggers')
  while(host.children.length>n)host.lastElementChild.remove()
  while(host.children.length<n){
   const i=host.children.length
-  if(!triggerCache[i])triggerCache[i]=$('triggerTemplate').content.firstElementChild.cloneNode(true)
+  if(!triggerCache[i]){
+   triggerCache[i]=$('triggerTemplate').content.firstElementChild.cloneNode(true)
+   triggerCache[i].querySelectorAll('.animSource input').forEach(x=>x.name='triggerSource'+i)
+  }
   host.append(triggerCache[i])
  }
 }
 function petConfig(n){
  syncTriggers(n)
- const entries=[],globals=petChecks.filter(x=>x.checked).map(x=>x.value)
+ const entries=[],globals=[]
+ let made=0,pending=0
+ function source(check,container){
+  const box=container.nextElementSibling
+  if(!box?.classList.contains('animSource'))return ''
+  box.hidden=!check.checked
+  if(!check.checked)return ''
+  const choice=box.querySelector('input:checked')?.value
+  if(choice==='需要制作')made++
+  if(!choice)pending++
+  box.querySelector('small').textContent=!choice?'请选择动画来源':choice==='需要制作'?'制作费按动画复杂度另行报价。':'请提供对应的动画文件。'
+  return '（'+(choice||'动画来源待确认')+'）'
+ }
+ petChecks.forEach(x=>{
+  const suffix=source(x,x.parentElement)
+  if(x.checked)globals.push(x.value+suffix)
+ })
  if(globals.length)entries.push(['全局设置',globals.join('、')])
  const active=triggerCache.slice(0,n)
  const useBond=active.some(c=>c.querySelector('.bond').checked)
@@ -448,7 +486,8 @@ function petConfig(n){
   card.querySelectorAll('.effect').forEach(el=>{
    const check=el.querySelector('input'),field=el.lastElementChild
    field.disabled=!check.checked
-   if(check.checked)parts.push(check.value+'：'+(field.value.trim()||'待补充'))
+   const suffix=source(check,el)
+   if(check.checked)parts.push(check.value+suffix+'：'+(field.value.trim()||'待补充'))
   })
   const enabled=q('.bond').checked,limited=q('.limit').checked,changed=q('.change').checked
   q('.bondSettings').hidden=!enabled
@@ -475,21 +514,23 @@ function petConfig(n){
   entries.push([title,parts.join('\n')])
  })
  if(system)entries.push(['全局好感度范围',system.text])
- return entries
+ return {entries,made,pending}
 }
 function special(){
  const custom=!!$('request').value.trim()
  if(mode==='pet'){
-  const n=qty($('petCount').value)||1,psd=$('petPSD').checked,vts=psd&&$('petVTS').checked,anim=$('petAnim').checked
-  const total=n*50+(vts?100:0),suffix=psd||anim||custom?' 起':''
+  const n=qty($('petCount').value)||1,psd=$('petPSD').checked,vts=psd&&$('petVTS').checked
+  const {entries:config,made,pending}=petConfig(n)
+  const total=n*50+(vts?100:0),suffix=psd||made||pending||custom?' 起':''
   const lines=[['桌宠绑定 × '+n,(psd?'拆分 PSD':'已有 Live2D 模型')+' · ¥50 / 项',cash(n*50)]]
   if(psd)lines.push(['桌宠建模','根据可动性报价','另行报价'])
-  if(anim)lines.push(['动画制作','根据动画复杂度报价','另行报价'])
-  if(vts)lines.push(['VTS 面捕适配','',cash(100)])
-  const config=petConfig(n)
+  if(made)lines.push(['动画制作需求 × '+made,'按动画复杂度报价','另行报价'])
+  if(vts)lines.push(['VTS 面捕适配','仅适配费，不含建模费',cash(100)])
   const notes=['适用软件 Live2DViewerEX，最终费用以配置说明确认为准。',$('offline').checked?'线下转账，不含手续费。':'线上平台交易，不含手续费。']
-  if(suffix)notes.unshift('另行报价及补充需求的费用未计入预估总价。')
-  return {lines,config,total:cash(total)+suffix,pay:$('offline').checked?[['线下定金','¥50'],['预计尾款',cash(total-50)+suffix]]:[],notes}
+  if(pending)notes.unshift('有 '+pending+' 项动画来源待确认，如需制作则另行报价。')
+  if(made||custom)notes.unshift('另行报价的项目未计入合计。')
+  if(psd)notes.unshift('仅提供拆分 PSD，须另付建模费，未计入合计。')
+  return {lines,config,subtotal:psd,total:cash(total)+suffix,pay:$('offline').checked?[['线下定金','¥50'],[psd?'已知费用尾款':'预计尾款',cash(total-50)+suffix]]:[],notes}
  }
  const n=qty($('copies').value)||1,lines=[]
  let total=0
@@ -578,7 +619,7 @@ function update(){
   $('petMinus').disabled=n<=1
   $('petPlus').disabled=n>=99
   $('vtsRow').hidden=!$('petPSD').checked
-  $('petHelp').textContent=$('petPSD').checked?'需先制作模型，建模费按所需可动性另行报价。':'提供完成的模型文件即可绑定。如需新做动画，请在下方勾选。'
+  $('petHelp').hidden=$('petPSD').checked
  }
  const copies=qty($('copies').value)||1
  $('gifMinus').disabled=copies<=1
@@ -597,7 +638,8 @@ function update(){
  })
  $('total').textContent=a.total.replace(' – ',' –\n')
  $('total').classList.toggle('range',a.lo!==a.hi||a.total.length>8)
- $('mini').textContent=a.total
+ $('sumHeading').textContent=a.subtotal?'已知费用（不含建模）':'预估总价'
+ $('mini').textContent=(a.subtotal?'不含建模 ':'')+a.total
  const wasOpen=$('petSummary')?.open
  const html=([key,val])=>'<div class="line"><span>'+esc(key)+'</span><b>'+esc(val)+'</b></div>'
  let summary=!a.m?a.lines.map(([k,h,v])=>[k,v]):[ [a.m.title,cash(a.m.base)],['附加项目',cash(a.extra)]]
@@ -613,7 +655,7 @@ function update(){
 }
 function brief(){
  const a=estimate()
- return ['瑶酱 Yoka · '+names[mode]+'需求','',...a.lines.map(([name,detail,val])=>name+(detail?' ('+detail+')':'')+' — '+val),...(a.config||[]).map(([title,sub])=>'\n'+title+'\n'+sub),$('request').value.trim(),'预估总价 · '+a.total+' '+'CNY',...a.pay.map(x=>x.join(' — ')),'',...a.notes].join('\n')
+ return ['瑶酱 Yoka · '+names[mode]+'需求','',...a.lines.map(([name,detail,val])=>name+(detail?' ('+detail+')':'')+' — '+val),...(a.config||[]).map(([title,sub])=>'\n'+title+'\n'+sub),$('request').value.trim(),(a.subtotal?'已知费用（不含建模）':'预估总价')+' · '+a.total+' '+'CNY',...a.pay.map(x=>x.join(' — ')),'',...a.notes].join('\n')
 }
 $('copy').onclick=async()=>{
  const s=brief()
@@ -630,7 +672,7 @@ $('reset').onclick=()=>{
  if(mode==='gif'){action=frame=0;$('gifSplit').checked=$('bg').checked=false;$('copies').value=1;drawPrices()}
  if(mode==='pet'){
  $('petReady').checked=true;$('triggers').replaceChildren();triggerCache.length=0;$('bondSystem').querySelectorAll('input').forEach(x=>x.value='');$('petCount').value=1
- ;[...petChecks,$('petVTS'),$('petAnim')].forEach(c=>c.checked=false)
+ ;[...petChecks,$('petVTS'),...document.querySelectorAll('#petFeatures input[type=radio]')].forEach(c=>c.checked=false)
  }
  update()
 }
@@ -699,7 +741,7 @@ renderRows();choose('rig')
   if(last){
    y+=27
    box(66,y,948,online?130:250,25,'#f3efff')
-   textAt('预估总价',104,y+65,34,purple,700)
+   textAt(a.subtotal?'已知费用（不含建模）':'预估总价',104,y+65,34,purple,700)
    textAt(a.total,970,y+65,54,purple,700,'right',605)
    if(!online){
    box(104,y+120,865,2,0,'#ded4fa')
