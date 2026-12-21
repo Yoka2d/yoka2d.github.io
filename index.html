@@ -128,7 +128,7 @@ body:not(.quoting) .dock{display:none}
 #terms summary{cursor:pointer;color:var(--p);font-weight:600}#terms p{margin:12px 0 0}
 #petForm p,#gifForm caption{font-size:14px;line-height:1.7;color:#68647c;text-align:left;margin:0 0 12px}
 #gifForm table{width:100%;table-layout:fixed;border-spacing:3px;font-size:15px}
-#gifForm th{font-size:14px;font-weight:550;color:#625973}
+#gifForm th{text-wrap:balance;font-size:14px;font-weight:550;color:#625973}
 #gifForm td{padding:0}#gifForm td button{width:100%;padding:0;min-height:46px;border:1px solid var(--line);font-variant-numeric:tabular-nums}
 #gifForm td button:hover,#gifForm td [aria-pressed=true],#petFeatures label:has(:checked){background:#f4efff;border-color:#9675ee;color:#673ace}
 .gifTools,#petFeatures{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:14px 0;font-size:14px}
@@ -163,7 +163,7 @@ body:not(.quoting) .dock{display:none}
 <a href="#quote" data-model="1">半身模型<span>¥3,500 起</span></a>
 <a href="#quote" data-model="2">Q 版模型<span>¥2,000 起</span></a></div>
 <div class="service"><h3><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 8.5v7l5.5-3.5z"/></svg></i>动图制作</h3>
-<p><strong style="color:var(--accent)">¥200 起</strong>，可选待机或个性动作。<br>可加背景，费用按画幅计算。</p>
+<p><strong style="color:var(--accent)">¥400 起</strong>，含商用权。<br>可选待机循环或加入个性动作，另可选配背景/氛围动态。</p>
 <a href="#quote" class="cta" data-mode="gif">估算动图价格</a></div>
 <div class="service"><h3><i data-i="pet"></i>桌宠绑定</h3>
 <p><strong style="color:var(--accent)">¥50 起</strong>，按复杂度浮动。<br>可以在「其他需求」里写下想要的表情和互动动作。</p>
@@ -185,8 +185,8 @@ body:not(.quoting) .dock{display:none}
 <div class="layerInfo">图层计费说明<span>超过 500 层后，每满 50 层加收 ¥100。</span></div>
 </div>
 <div id="gifForm" hidden>
-<table><caption>选择画幅和动作，背景可选加</caption><thead><tr><th>画幅</th><th>待机</th><th>个性动作</th><th>加背景</th></tr></thead><tbody id="matrix"></tbody></table>
-<div class="gifTools"><label><input id="bg" type="checkbox">加背景</label><label>动图数量<input type="number" inputmode="numeric" min="1" max="99" id="copies" value="1"></label></div>
+<table><caption>选择画幅和动作，可另选背景/氛围动态。<br>费用均为起步价，报价已含商用权。</caption><thead><tr><th>画幅</th><th>待机循环</th><th>加入个性动作</th><th>背景/氛围动态</th></tr></thead><tbody id="matrix"></tbody></table>
+<div class="gifTools"><label><input id="bg" type="checkbox">背景/氛围动态</label><label>动图数量<input type="number" inputmode="numeric" min="1" max="99" id="copies" value="1"></label></div>
 </div>
 <div id="petForm" hidden><p>基础绑定 ¥50 起，按复杂度浮动。勾选需要的额外功能，单价另行确认。</p><div id="petFeatures"><label><input type="checkbox" value="表情切换">表情切换</label><label><input type="checkbox" value="按键动作">按键动作</label><label><input type="checkbox" value="鼠标互动">鼠标互动</label><label><input type="checkbox" value="其他功能">其他功能</label></div></div>
 <fieldset id="trade"><legend>交易方式</legend>
@@ -296,7 +296,7 @@ function renderRows(){
 }
 let mode='rig',frame=0,action=0
 const names={rig:'Live2D 建模',gif:'动图制作',pet:'桌宠绑定'},drafts={},payments={}
-const frames=['头像 / 胸像','半身（腰）','全身'],actions=['待机','个性动作','加背景'],rates=[[200,400,100],[600,800,200],[800,1200,300]]
+const frames=['头像 / 胸像','半身（腰）','全身'],actions=['待机循环','加入个性动作','背景/氛围动态'],rates=[[400,800,200],[1200,1600,400],[1600,2400,600]]
 const unitPrice=(i,j)=>rates[i][j]
 const money=cash
 const petChecks=Array.from(document.querySelectorAll('#petFeatures input'))
@@ -314,7 +314,7 @@ function special(){
   total+=c*n
   lines.push([frames[frame]+' · '+actions[j]+' × '+n,n>1?money(c)+' / 张':'',money(c*n)])
  }
- const notes=['最终价格及档期以沟通确认为准。']
+ const notes=['费用均为起步价，报价已含商用权。','最终价格及档期以沟通确认为准。']
  if(custom)notes.unshift('其他需求另行报价，未计入合计。')
  return {lines,total:money(total),pay:[],notes}
 }
