@@ -119,6 +119,23 @@ body:not(.quoting) .dock{display:none}
 #guide ol{grid-template-columns:1fr;gap:16px}#services{padding:26px 0}#guide{margin-bottom:30px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+[hidden]{display:none!important}#quote{scroll-margin-top:16px;margin-bottom:14px}#quote h2{font-size:clamp(17px,4.9vw,23px)!important}
+#modes,.market{display:flex;gap:5px;background:#efebfc;border-radius:13px;padding:5px;width:fit-content;margin-bottom:18px}
+#modes button,.market button{flex:1 0 auto;color:#61567c}
+#modes [aria-pressed=true],.market [aria-pressed=true]{background:white;color:#7046de;box-shadow:0 2px 8px #40227712}
+#terms,#gifForm,#petForm{width:100%;border-top:1px solid var(--line);padding-top:14px;margin:8px 0 0}
+#terms summary{cursor:pointer;color:var(--p);font-weight:600}#terms p{margin:12px 0 0}
+#petForm p,#fxNote,#gifForm caption{font-size:14px;line-height:1.7;color:#68647c;text-align:left;margin:0 0 12px}
+#gifForm table{width:100%;table-layout:fixed;border-spacing:3px;font-size:15px}
+#gifForm th{font-size:14px;font-weight:550;color:#625973}
+#gifForm td{padding:0}#gifForm td button{width:100%;padding:0;min-height:46px;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+#gifForm td button:hover,#gifForm td [aria-pressed=true],#petFeatures label:has(:checked){background:#f4efff;border-color:#9675ee;color:#673ace}
+.gifTools,#petFeatures{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:14px 0;font-size:14px}
+#petFeatures label{flex:1 1 44%;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer}
+#gifForm input,#petForm input{accent-color:var(--p);width:17px;height:17px;margin:0}
+#gifForm #copies{width:65px;height:38px;border:1px solid var(--line);border-radius:8px;text-align:center;font-size:16px}
+#gifForm .market{margin-bottom:12px}
+@media(max-width:590px){#modes{width:100%}#modes button{padding:0 4px;font-size:13px}#gifForm table{border-spacing:2px}#gifForm th,#gifForm td button{font-size:clamp(11px,3.2vw,14px)}#gifForm th:first-child{width:23%}#petFeatures label{padding:9px}}
 </style></head>
 <body><header><div class="wrap top"><strong><span class="brand"></span>Yoka Studio</strong><nav><a href="#services">服务价格</a><a href="#guide">委托指南</a><a href="#quote">算报价</a></nav></div></header>
 <div class="intro"><div class="wrap scene"><div class="bio">
@@ -132,37 +149,49 @@ body:not(.quoting) .dock{display:none}
 <div class="wrap">
 <div id="services"><h2>服务与报价</h2>
 <div class="choices">
-<div class="service"><h3><i data-i="layers"></i>建模服务</h3>
+<div class="service"><h3><i data-i="layers"></i>Live2D 建模</h3>
 <a href="#quote" data-model="0">全身模型<span>¥4,500 起</span></a>
 <a href="#quote" data-model="1">半身模型<span>¥3,500 起</span></a>
 <a href="#quote" data-model="2">Q 版模型<span>¥2,000 起</span></a></div>
 <div class="service"><h3><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 8.5v7l5.5-3.5z"/></svg></i>动图制作</h3>
-<p>眨眼、发丝轻摆，或是一段循环动作。<br>根据动作复杂度和时长单独报价。</p>
-<button type="button" class="cta" id="gifBrief">复制询价模板 <span aria-hidden="true" style="color:inherit">⧉</span></button></div>
+<p><strong style="color:var(--accent)">¥200 起</strong>，可选待机或个性动作。<br>支持加背景，可查看海外美元报价。</p>
+<a href="#quote" class="cta" data-mode="gif">估算动图价格</a></div>
 <div class="service"><h3><i data-i="pet"></i>桌宠绑定</h3>
 <p><strong style="color:var(--accent)">¥50 起</strong>，按复杂度浮动。<br>可以在「其他需求」里写下想要的表情和互动动作。</p>
-<a href="#quote" data-model="3" class="cta">估算桌宠价格</a></div>
+<a href="#quote" data-mode="pet" class="cta">估算桌宠价格</a></div>
 </div></div>
 <div id="guide"><h2>委托指南</h2><ol>
-<li><b>01　准备立绘</b><p>准备角色立绘，查看 PSD 总图层数，想好希望完成的时间。</p></li>
-<li><b>02　选择功能</b><p>选好模型和档期，再添加表情、动作或换装。特殊要求可以写在「其他需求」里。</p></li>
+<li><b>01　准备立绘</b><p>准备角色立绘或动作参考，想好希望完成的时间。建模请确认 PSD 总图层数。</p></li>
+<li><b>02　选择功能</b><p>选择服务，再填写对应的制作需求。特殊要求可以写在「其他需求」里。</p></li>
 <li><b>03　发给瑶酱</b><p>复制清单或保存报价图片，连同立绘一起发给我。最终价格和档期以沟通确认为准。</p></li>
 </ol></div></div>
-<div class="wrap"><div class="heading" id="quote"><h2 style="font-size:23px">Live2D 报价计算器 <small>CNY</small></h2><button id="reset">重置</button></div>
+<div class="wrap"><div class="heading" id="quote"><h2 style="font-size:23px"><span id="calcTitle">Live2D 建模报价</span> <small id="unit">CNY</small></h2><button id="reset">重置</button></div>
+<div id="modes" role="group" aria-label="报价类型"><button data-mode="rig">Live2D 建模</button><button data-mode="gif">动图制作</button><button data-mode="pet">桌宠绑定</button></div>
 <main><section>
-<article class="base"><h2><i data-i="layers"></i>基础建模</h2><b id="base"></b>
-<div class="cnfields fields">
-<label>模型类型<span class="currency"><select id="type"><option>全身 · ¥4,500 起</option><option>半身 · ¥3,500 起</option><option>Q 版 · ¥2,000 起</option><option>桌宠绑定 · ¥50 起</option></select></span></label>
+<article class="base"><h2><i data-i="layers"></i><span id="baseTitle">基础建模</span></h2><b id="base"></b>
+<div id="rigForm" class="cnfields fields">
+<label>模型类型<span class="currency"><select id="type"><option>全身 · ¥4,500 起</option><option>半身 · ¥3,500 起</option><option>Q 版 · ¥2,000 起</option></select></span></label>
 <label>档期<span class="currency"><select id="rush"><option>正常排期</option><option>插档（×1.2–2）</option><option>当天速通（×2）</option></select></span></label>
 <label>PSD 总图层数<input id="layers" inputmode="numeric" type="number" min="0" max="99999" placeholder="未知可留空"></label>
 <div class="layerInfo">图层计费说明<span>超过 500 层后，每满 50 层加收 ¥100。</span></div>
 </div>
+<div id="gifForm" hidden>
+<div class="market"><button id="localPrice">国内 · CNY</button><button id="worldPrice">海外 · USD</button></div>
+<small id="fxNote"></small>
+<table><caption>选择画幅和动作，背景可选加</caption><thead><tr><th>画幅</th><th>待机</th><th>个性动作</th><th>加背景</th></tr></thead><tbody id="matrix"></tbody></table>
+<div class="gifTools"><label><input id="bg" type="checkbox">加背景</label><label>动图数量<input type="number" inputmode="numeric" min="1" max="99" id="copies" value="1"></label></div>
+</div>
+<div id="petForm" hidden><p>基础绑定 ¥50 起，按复杂度浮动。勾选需要的额外功能，单价另行确认。</p><div id="petFeatures"><label><input type="checkbox" value="表情切换">表情切换</label><label><input type="checkbox" value="按键动作">按键动作</label><label><input type="checkbox" value="鼠标互动">鼠标互动</label><label><input type="checkbox" value="其他功能">其他功能</label></div></div>
 <fieldset id="trade"><legend>交易方式</legend>
 <label><input id="offline" name="trade" type="radio" value="offline">线下转账</label>
 <label><input id="online" name="trade" type="radio" value="online" checked>线上平台交易</label>
 </fieldset>
-<small id="petNote" hidden>桌宠附加功能另行确认。</small>
-
+<details id="terms"><summary>建模标准与委托须知</summary>
+<p>统一制作精度，头部 X 约 45°，身体 XYZ 约 20°，全身精细物理、4×3 口型与歪嘴，赠送 3 个静态按键。立绘需拆分侧发及后顶发。纯侧面需看成图和需求单独报价。</p>
+<p>检查 PSD 拆分 → 面部表情 → 物理 → 九轴 → 按键与动画 → 最终确认，常规工期约 30 天。交付前调试 VTube Studio 并绑定按键。</p>
+<p>VB 口型包含歪嘴、鼓脸、嘴唇中间张开、张唇抿唇、嘴巴横向扩张收缩、唇上抬、下巴向下及五官联动。需在 Steam 购买 VBridger，吐舌不包含在全套口型内，需单独计费并提供对应图层。不接他人工程单独制作口型。</p>
+<p>报价不含手续费。多手势或多套服装适配另计，中途增改需求会增加费用及工期。确认交付一个月后仅修复 BUG。默认商用，不出售工程文件，未经事先约定不可转为公皮出售。</p>
+<p>正比使用全身或半身附加价，Q 版使用专属价格。桌宠如需额外功能，请手动确认单价。</p></details>
 </article>
 <article class="options"><div class="title"><h2><i data-i="grid"></i>附加项目</h2><small>选择所需数量</small></div>
 <div id="rows"></div></article>
@@ -255,7 +284,77 @@ function renderRows(){
  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{counts[i]=qty(counts[i]+Number(b.dataset.add));input.value=counts[i];update()})
  })
 }
+let mode='rig',usd=false,frame=0,action=0,rate=6.7038,dateFX='2026-12-18',statusFX='备用汇率'
+const names={rig:'Live2D 建模',gif:'动图制作',pet:'桌宠绑定'},drafts={},payments={}
+const frames=['头像 / 胸像','半身（腰）','全身'],actions=['待机','个性动作','加背景'],rates=[[200,400,100],[600,800,200],[800,1200,300]]
+const currency=()=>mode==='gif'&&usd?'USD':'CNY'
+const unitPrice=(i,j)=>usd?Math.round(rates[i][j]*200/rate):rates[i][j]*100
+const money=c=>usd?'$'+(c/100).toFixed(2):cash(c/100)
+const petChecks=Array.from(document.querySelectorAll('#petFeatures input'))
+function special(){
+ const custom=!!$('request').value.trim()
+ if(mode==='pet'){
+  const selected=petChecks.filter(x=>x.checked),notes=['¥50 为基础起价，最终费用按复杂度确认。',$('offline').checked?'线下转账，不含手续费。':'线上平台交易，不含手续费。']
+  if(selected.length||custom)notes.unshift('额外需求另行报价，未计入合计。')
+  return {lines:[['桌宠绑定','','¥50 起'],...selected.map(x=>[x.value,'','另行报价'])],total:'¥50 起',pay:$('offline').checked?[['线下定金','¥50'],['预计尾款','¥0 起']]:[],notes}
+ }
+ const n=qty($('copies').value)||1,lines=[]
+ let total=0
+ for(const j of $('bg').checked?[action,2]:[action]){
+  const c=unitPrice(frame,j)
+  total+=c*n
+  lines.push([frames[frame]+' · '+actions[j]+' × '+n,n>1?money(c)+' / 张':'',money(c*n)])
+ }
+ const notes=['最终价格及档期以沟通确认为准。']
+ if(custom)notes.unshift('其他需求另行报价，未计入合计。')
+ if(usd)notes.push('参考汇率 1 USD = '+rate+' CNY（'+dateFX+'）')
+ return {lines,total:money(total),pay:[],notes}
+}
+function drawPrices(){
+ $('localPrice').setAttribute('aria-pressed',String(!usd));$('worldPrice').setAttribute('aria-pressed',String(usd))
+ $('fxNote').hidden=!usd
+ $('fxNote').textContent=statusFX+' · 1 USD = '+rate+' CNY（'+dateFX+'）'
+ $('matrix').innerHTML=frames.map((f,i)=>'<tr><th scope="row">'+f+'</th>'+actions.map((a,j)=>'<td><button data-pos="'+i+j+'" aria-label="'+f+' '+a+' '+money(unitPrice(i,j))+'" aria-pressed="'+(i===frame&&(j===2?$('bg').checked:j===action))+'">'+money(unitPrice(i,j))+'</button></td>').join('')+'</tr>').join('')
+}
+$('matrix').onclick=e=>{
+ const pos=e.target.dataset.pos;if(!pos)return
+ const [i,j]=Array.from(pos,Number)
+ if(j===2)$('bg').checked=i!==frame||!$('bg').checked
+ else action=j
+ frame=i;drawPrices();update();$('matrix').querySelector('[data-pos="'+pos+'"]').focus({preventScroll:true})
+}
+$('copies').oninput=update;$('copies').onblur=()=>{$('copies').value=qty($('copies').value)||1;update()}
+$('bg').onchange=()=>{drawPrices();update()};$('petFeatures').onchange=update
+$('localPrice').onclick=()=>{usd=false;drawPrices();update()}
+$('worldPrice').onclick=async()=>{
+ usd=true;drawPrices();update()
+ if(statusFX!=='备用汇率')return
+ statusFX='更新中，暂用备用汇率';drawPrices()
+ try{
+ const res=await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=CNY',{signal:AbortSignal.timeout(5500),referrerPolicy:'no-referrer'})
+ const data=await res.json(),v=data.rates.CNY
+ if(!res.ok||data.base!=='USD'||!Number.isFinite(v)||v<=0||!/^\d{4}-\d{2}-\d{2}$/.test(data.date)||data.date<dateFX)throw Error()
+ rate=v;dateFX=data.date;statusFX='参考汇率'
+ }catch{statusFX='备用汇率'}
+ drawPrices();if(mode==='gif')update()
+}
+function choose(next,t){
+ drafts[mode]=$('request').value;payments[mode]=$('offline').checked
+ mode=next
+ if(t!=null)$('type').selectedIndex=Number(t)
+ $('request').value=drafts[mode]||'';$(payments[mode]?'offline':'online').checked=true
+ $('request').placeholder={rig:'例如：特殊动作、服装适配或期望交期',gif:'请描述动作、时长、循环方式、用途和期望交期',pet:'请描述桌宠的表情、互动方式和期望交期'}[mode]
+ for(const key in names)$(key+'Form').hidden=key!==mode
+ $('terms').hidden=document.querySelector('.options').hidden=mode!=='rig'
+ $('trade').hidden=mode==='gif'
+ $('calcTitle').textContent=names[mode]+'报价'
+ $('baseTitle').textContent={rig:'基础建模',pet:'桌宠绑定',gif:'动图报价表'}[mode]
+ document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)))
+ if(mode==='gif')drawPrices()
+ update()
+}
 function estimate(){
+ if(mode!=='rig')return special()
  const m=model(),lines=[[m.title,'',cash(m.base)]]
  let extra=0,pending=!!$('request').value.trim()
  items.forEach(([name],i)=>{
@@ -279,9 +378,10 @@ function estimate(){
  return {m,lines,lo,hi,pay,notes,total:range(lo,hi),extra,sub}
 }
 function update(){
- $('petNote').hidden=indexOfSelect('type')!==3
+ $('unit').textContent=currency()
  const a=estimate()
- $('base').textContent=cash(a.m.base)
+ $('base').textContent=a.m?cash(a.m.base):a.total
+ if(a.m)
  Array.from($('rows').children).forEach((el,i)=>{
   let n=counts[i],p=price(i)
   el.classList.toggle('used',!!n)
@@ -294,16 +394,16 @@ function update(){
  $('total').classList.toggle('range',a.lo!==a.hi||a.total.length>8)
  $('mini').textContent=a.total
  const html=([key,val])=>'<div class="line"><span>'+esc(key)+'</span><b>'+esc(val)+'</b></div>'
- let summary=[ [a.m.title,cash(a.m.base)],['附加项目',cash(a.extra)]]
- if(a.m.layer)summary.push(['图层加收',cash(a.m.layer)])
- if(a.m.nda||a.m.max)summary.push(['插档加收',range(a.lo-a.sub,a.hi-a.sub)])
+ let summary=!a.m?a.lines.map(([k,h,v])=>[k,v]):[ [a.m.title,cash(a.m.base)],['附加项目',cash(a.extra)]]
+ if(a.m?.layer)summary.push(['图层加收',cash(a.m.layer)])
+ if(a.m?.nda||a.m?.max)summary.push(['插档加收',range(a.lo-a.sub,a.hi-a.sub)])
  $('details').innerHTML=summary.map(html).join('')
  $('pay').innerHTML=a.pay.map(html).join('')
  $('tip').textContent=a.notes.join(' ')
 }
 function brief(){
  const a=estimate()
- return ['瑶酱 Yoka · Live2D 建模需求','',...a.lines.map(([name,detail,val])=>name+(detail?' ('+detail+')':'')+' — '+val),$('request').value.trim(),'预估总价 · '+a.total+' CNY',...a.pay.map(x=>x.join(' — ')),'',...a.notes].join('\n')
+ return ['瑶酱 Yoka · '+names[mode]+'需求','',...a.lines.map(([name,detail,val])=>name+(detail?' ('+detail+')':'')+' — '+val),$('request').value.trim(),'预估总价 · '+a.total+' '+currency(),...a.pay.map(x=>x.join(' — ')),'',...a.notes].join('\n')
 }
 $('copy').onclick=async()=>{
  const s=brief()
@@ -314,8 +414,14 @@ $('copy').onclick=async()=>{
 document.querySelectorAll('select').forEach(el=>el.onchange=update)
 $('trade').onchange=update
 $('request').oninput=update
-$('reset').onclick=()=>{$('online').checked=true;counts.fill(0);document.querySelectorAll('select').forEach(el=>el.selectedIndex=0);if($('layers'))$('layers').value='';$('request').value='';renderRows();update()}
-renderRows();update()
+$('reset').onclick=()=>{
+ $('online').checked=true;$('request').value=''
+ if(mode==='rig'){counts.fill(0);$('type').selectedIndex=$('rush').selectedIndex=0;$('layers').value='';renderRows()}
+ if(mode==='gif'){action=frame=0;usd=false;$('bg').checked=false;$('copies').value=1;drawPrices()}
+ if(mode==='pet')petChecks.forEach(c=>c.checked=false)
+ update()
+}
+renderRows();choose('rig')
 </script><script>function picturePages(art){
  const a=estimate(),online=!a.pay.length,canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
  const ink='#29223f',purple='#6840c8',muted='#6e6583',light='#eee8fa'
@@ -365,10 +471,10 @@ renderRows();update()
   ctx.save();ctx.clip();ctx.globalCompositeOperation='multiply'
   ctx.drawImage(art,631,-12,444,444*art.naturalHeight/art.naturalWidth);ctx.restore()
   textAt('YOKA   ✦   STUDIO',90,103,26,purple,700)
-  textAt('Live2D 建模预算',88,172,51,ink,700,'left',595)
+  textAt(names[mode]+'预算',88,172,51,ink,700,'left',595)
   textAt('瑶酱 Yoka',90,240,28,muted,500,'left',570)
   textAt('项目明细',90,352,27,muted,600)
-  textAt(('金额')+'  /  '+'CNY',988,352,26,muted,600,'right')
+  textAt(('金额')+'  /  '+currency(),988,352,26,muted,600,'right')
   let y=392
   for(let r of page){
    box(88,y,904,2,0,light)
@@ -393,7 +499,7 @@ renderRows();update()
    notes.forEach(n=>{textAt(n,90,y,26,muted,500,'left',890);y+=40})
   }
   textAt('✦  Yoka Studio',90,height-80,25,purple,600)
-  textAt(pages.length>1?(index+1)+' / '+pages.length:'Live2D  ·  '+'CNY',988,height-80,24,muted,500,'right')
+  textAt(pages.length>1?(index+1)+' / '+pages.length:'Live2D  ·  '+currency(),988,height-80,24,muted,500,'right')
   return canvas.toDataURL('image/png')
  })
 }
@@ -413,7 +519,7 @@ $('picture').onclick=async()=>{
    link.href=href
    modal.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(href),30000),{once:true})
    img.alt='报价单第 '+(i+1)+' 页'
-   link.download='Yoka-'+'CNY'+'-'+'Estimate'+'-'+(i+1)+'.png'
+   link.download='Yoka-'+currency()+'-'+'Estimate'+'-'+(i+1)+'.png'
    link.className='primary';link.textContent='下载 PNG 图片'+(pages.length>1?' ('+(i+1)+'/'+pages.length+')':'')
    parent.append(link,img)
    if(navigator.share&&navigator.canShare){
@@ -428,12 +534,10 @@ $('picture').onclick=async()=>{
  }catch(error){console.error(error);toast('图片生成失败，请刷新页面重试')}
 }
 
-document.querySelectorAll('.choices [data-model]').forEach(link=>link.onclick=()=>{document.getElementById('type').selectedIndex=Number(link.dataset.model);update()})
-document.getElementById('gifBrief').onclick=async()=>{
- const template='你好瑶酱，我想咨询 Live2D 动图制作。\n角色图片或参考链接：\n希望呈现的动作：\n动画时长：\n是否循环：\n用途及文件格式：\n期望交付时间：'
- try{await navigator.clipboard.writeText(template);toast('已复制动图询价模板')}
- catch{show('动图询价模板 · 长按复制','<textarea id="gifText" readonly style="width:100%;height:240px"></textarea>');$('gifText').value=template;$('gifText').select()}
-}
+document.querySelectorAll('.choices a,#modes button').forEach(link=>link.onclick=()=>{
+ choose(link.dataset.mode||'rig',link.dataset.model)
+ if(link.tagName==='A')requestAnimationFrame(()=>$('quote').scrollIntoView({block:'start'}))
+})
 function watchQuote(){document.body.classList.toggle('quoting',document.getElementById('quote').getBoundingClientRect().top<innerHeight*.55)}
 addEventListener('scroll',watchQuote,{passive:true});addEventListener('resize',watchQuote);watchQuote()</script><footer class="wrap">© Yoka Studio<a href="#">回到顶部 ↑</a></footer></body></html>
 
