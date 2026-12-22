@@ -268,6 +268,15 @@ body:not(.quoting) .dock{display:none}
 .noticeBody p{margin:5px 0}
 .base #rigForm,.base #petForm{margin-top:0;padding-top:8px;border-top:0}
 @media(max-width:470px){.base details.notice summary{gap:7px;padding:11px 10px;font-size:15px;min-height:49px}.notice .readMore{font-size:13px;gap:6px}.noticeBody{padding-inline:12px}}
+#textPreview{height:42px;color:#603abe;grid-column:1/-1;margin:4px 0}
+#textPreview:hover{background:#f6f2ff}
+#manual{display:block;width:100%;height:36vh;height:clamp(130px,36dvh,390px);font-size:16px;line-height:1.6;background:#fbfaff;color:#312946;border:1px solid #ddd6f2;border-radius:12px;padding:12px;resize:vertical;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+#manual:focus{outline:2px solid #bba4ff}
+#copyState{color:#655c7e;font-size:14px;line-height:1.6;margin:0 0 12px}
+.copyActions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.copyActions button{flex:1 1 auto;min-height:44px;font-size:14px;background:#f1ecff;color:#623cc8}
+.copyActions #retryCopy{background:#7046de;color:white}
+#toast{max-width:92vw;width:max-content;text-align:center;pointer-events:none}
 </style></head>
 <body><header><div class="wrap top"><strong><span class="brand"></span>Yoka Studio</strong><nav><a href="#services">服务价格</a><a href="#guide">委托指南</a><a href="#quote">算报价</a></nav></div></header>
 <div class="intro"><div class="wrap scene"><div class="bio">
@@ -424,7 +433,7 @@ body:not(.quoting) .dock{display:none}
 </section>
 <aside id="summary"><article><div class="hero"><b id="sumHeading">预估总价</b><div id="total" aria-live="polite"></div><img alt=""></div>
 <div class="summary"><div id="details"></div><div id="pay"></div><p id="tip"></p>
-<button id="copy" class="primary"><i data-i="copy"></i>复制需求清单</button><button id="picture">生成报价图片</button>
+<button id="copy" class="primary"><i data-i="copy"></i>复制需求清单</button><button type="button" id="textPreview">查看清单文字 / 分享</button><button id="picture">生成报价图片</button>
 <small class="privacy">请将清单或图片发给瑶酱 Yoka 确认，网站不会自动提交。</small>
 </div></article></aside></main></div>
 <div class="dock"><b id="mini"></b><a href="#summary">查看预估</a></div>
@@ -820,12 +829,57 @@ function brief(){
  const a=estimate()
  return ['瑶酱 Yoka · '+names[mode]+'需求','',...a.lines.map(([name,detail,val])=>name+(detail?' ('+detail+')':'')+' — '+val),...(a.config||[]).map(([title,sub])=>'\n'+title+'\n'+sub),$('request').value.trim(),(a.subtotal?'已知费用（不含建模）':'预估总价')+' · '+a.total+' '+'CNY',...a.pay.map(x=>x.join(' — ')),'',...a.notes].join('\n')
 }
+function openBrief(value,message){
+ if(modal.open)return
+ show('需求清单','<p id="copyState" role="status"></p><textarea id="manual" aria-label="需求清单全文" readonly></textarea><div class="copyActions"><button id="retryCopy" type="button">复制全文</button><button id="selectBrief" type="button">全选文字</button><button id="shareBrief" type="button">系统分享</button></div>')
+ const field=$('manual'),state=$('copyState'),share=$('shareBrief')
+ field.value=value
+ state.textContent=message
+ function selectText(){
+  field.focus({preventScroll:true})
+  field.select()
+  field.setSelectionRange(0,field.value.length)
+  field.scrollTop=0
+ }
+ $('selectBrief').onclick=()=>{
+  selectText()
+  state.textContent='已选中全文。长按选中的文字，轻点「复制」。'
+ }
+ $('retryCopy').onclick=()=>{
+  selectText()
+  try{
+   if(document.execCommand('copy')){
+    state.textContent='已复制全文，可以粘贴到聊天窗口。'
+    return
+   }
+  }catch{}
+  state.textContent='请长按清单文字，选择「全选」再点「复制」。'
+ }
+ share.hidden=typeof navigator.share!=='function'
+ share.onclick=async()=>{
+  try{await navigator.share({text:value})}
+  catch(e){if(e.name!=='AbortError')state.textContent='分享未完成，请长按清单文字并选择「全选」「复制」。'}
+ }
+}
+let copyAttempt=0
+$('textPreview').onclick=()=>{
+ copyAttempt++
+ openBrief(brief(),'可复制全文，也可长按文字，选择「全选」再点「复制」。')
+}
 $('copy').onclick=async()=>{
- const s=brief()
- try{await navigator.clipboard.writeText(s);toast('已复制需求清单')}catch{
- show('长按复制清单','<textarea id="manual" readonly style="width:100%;height:45vh"></textarea>')
- $('manual').value=s;$('manual').select()
- }}
+ const value=brief(),attempt=++copyAttempt
+ const fallback=()=>{
+  if(attempt!==copyAttempt||modal.open)return
+  openBrief(value,'浏览器未确认复制成功。请点「复制全文」，或长按文字选择「全选」「复制」。')
+ }
+ const waiting=setTimeout(fallback,3000)
+ try{
+  await navigator.clipboard.writeText(value)
+  if(attempt!==copyAttempt)return
+  if(modal.open&&$('copyState'))$('copyState').textContent='已复制需求清单，可以粘贴到聊天窗口。'
+  else toast('已复制需求清单')
+ }catch{fallback()}finally{clearTimeout(waiting)}
+}
 document.querySelectorAll('select').forEach(el=>el.onchange=update)
 $('trade').onchange=update
 $('request').oninput=update
