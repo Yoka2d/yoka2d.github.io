@@ -268,8 +268,7 @@ body:not(.quoting) .dock{display:none}
 .noticeBody p{margin:5px 0}
 .base #rigForm,.base #petForm{margin-top:0;padding-top:8px;border-top:0}
 @media(max-width:470px){.base details.notice summary{gap:7px;padding:11px 10px;font-size:15px;min-height:49px}.notice .readMore{font-size:13px;gap:6px}.noticeBody{padding-inline:12px}}
-#textPreview{height:42px;color:#603abe;grid-column:1/-1;margin:4px 0}
-#textPreview:hover{background:#f6f2ff}
+#textPreview{grid-column:1/-1}
 #manual{display:block;width:100%;height:36vh;height:clamp(130px,36dvh,390px);font-size:16px;line-height:1.6;background:#fbfaff;color:#312946;border:1px solid #ddd6f2;border-radius:12px;padding:12px;resize:vertical;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
 #manual:focus{outline:2px solid #bba4ff}
 #copyState{color:#655c7e;font-size:14px;line-height:1.6;margin:0 0 12px}
@@ -433,7 +432,7 @@ body:not(.quoting) .dock{display:none}
 </section>
 <aside id="summary"><article><div class="hero"><b id="sumHeading">预估总价</b><div id="total" aria-live="polite"></div><img alt=""></div>
 <div class="summary"><div id="details"></div><div id="pay"></div><p id="tip"></p>
-<button id="copy" class="primary"><i data-i="copy"></i>复制需求清单</button><button type="button" id="textPreview">查看清单文字 / 分享</button><button id="picture">生成报价图片</button>
+<button type="button" id="textPreview" class="primary" aria-haspopup="dialog"><i data-i="note"></i>查看清单文字 / 分享</button><button id="picture">生成报价图片</button>
 <small class="privacy">请将清单或图片发给瑶酱 Yoka 确认，网站不会自动提交。</small>
 </div></article></aside></main></div>
 <div class="dock"><b id="mini"></b><a href="#summary">查看预估</a></div>
@@ -861,24 +860,8 @@ function openBrief(value,message){
   catch(e){if(e.name!=='AbortError')state.textContent='分享未完成，请长按清单文字并选择「全选」「复制」。'}
  }
 }
-let copyAttempt=0
 $('textPreview').onclick=()=>{
- copyAttempt++
  openBrief(brief(),'可复制全文，也可长按文字，选择「全选」再点「复制」。')
-}
-$('copy').onclick=async()=>{
- const value=brief(),attempt=++copyAttempt
- const fallback=()=>{
-  if(attempt!==copyAttempt||modal.open)return
-  openBrief(value,'浏览器未确认复制成功。请点「复制全文」，或长按文字选择「全选」「复制」。')
- }
- const waiting=setTimeout(fallback,3000)
- try{
-  await navigator.clipboard.writeText(value)
-  if(attempt!==copyAttempt)return
-  if(modal.open&&$('copyState'))$('copyState').textContent='已复制需求清单，可以粘贴到聊天窗口。'
-  else toast('已复制需求清单')
- }catch{fallback()}finally{clearTimeout(waiting)}
 }
 document.querySelectorAll('select').forEach(el=>el.onchange=update)
 $('trade').onchange=update
