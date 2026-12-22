@@ -93,8 +93,7 @@ a{color:inherit;text-decoration:none}
 #services{padding:40px 0}
 #services h2,#guide h2{font-size:23px;margin-bottom:18px}
 #services h2{margin-bottom:4px}
-#services .rightsNote{display:block;color:#6c687f;font-size:14px;line-height:1.6;margin:0 0 4px}
-#services .estimateNote{font-size:14px;color:#635e75;line-height:1.75;margin:0 0 18px}
+#services .rightsNote{display:block;color:#6c687f;font-size:14px;line-height:1.6;margin:0 0 18px}
 .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .service{--accent:#754aca;--tint:#f2ecff;background:white;border:1px solid #e8e2f4;padding:clamp(16px,2vw,25px);border-radius:18px;display:flex;flex-direction:column}
 .service:nth-child(2){--accent:#b34678;--tint:#fff0f6}
@@ -114,7 +113,11 @@ a{color:inherit;text-decoration:none}
 #guide{padding:26px;background:#f1edfc;border-radius:18px;margin-bottom:48px}
 #guide ol{padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:25px;list-style:none}
 #guide p{color:#695f7b;margin:6px 0 0;font-size:14px;line-height:1.8}
-footer{padding:24px 0;display:flex;justify-content:space-between;color:#705e90}
+footer{padding:24px 0 32px;border-top:1px solid var(--line);text-align:center;color:#705e90;font-size:14px}
+footer .estimateNote{font-size:13px;line-height:1.85;color:#716e80;margin:0 0 14px;text-wrap:balance}
+footer .footLinks{display:flex;align-items:center;justify-content:center;gap:14px}
+footer .footLinks a{border-left:1px solid #d8d2e7;padding-left:14px}
+@media(max-width:850px){footer{padding-bottom:calc(95px + env(safe-area-inset-bottom))}}
 body:not(.quoting) .dock{display:none}
 @media(max-width:760px){
 .top nav{gap:13px;font-size:13px}.top strong{font-size:15px;gap:4px}.top{height:60px}.brand{width:27px;height:27px}
@@ -287,7 +290,6 @@ body:not(.quoting) .dock{display:none}
 <div class="wrap">
 <div id="services"><h2>服务与报价</h2>
 <small class="rightsNote">报价均包括商用权</small>
-<p class="estimateNote">本网站仅用于个人作品展示及制作费用预估，不提供在线交易服务。实际委托内容及费用以双方沟通确认为准。</p>
 <div class="choices">
 <div class="service"><h3><i data-i="layers"></i>Live2D 建模</h3>
 <a href="#quote" data-model="0">全身模型<span>¥4,500 起</span></a>
@@ -956,5 +958,5 @@ document.querySelectorAll('.choices a,#modes button').forEach(link=>link.onclick
  if(link.tagName==='A')requestAnimationFrame(()=>$('quote').scrollIntoView({block:'start'}))
 })
 function watchQuote(){document.body.classList.toggle('quoting',document.getElementById('quote').getBoundingClientRect().top<innerHeight*.55)}
-addEventListener('scroll',watchQuote,{passive:true});addEventListener('resize',watchQuote);watchQuote()</script><footer class="wrap">© Yoka Studio<a href="#">回到顶部 ↑</a></footer></body></html>
+addEventListener('scroll',watchQuote,{passive:true});addEventListener('resize',watchQuote);watchQuote()</script><footer class="wrap"><p class="estimateNote">本网站仅用于个人作品展示及制作费用预估，不提供在线交易服务。<br>实际委托内容及费用以双方沟通确认为准。</p><div class="footLinks">© 2026 Yoka Studio<a href="#">回到顶部 ↑</a></div></footer></body></html>
 
