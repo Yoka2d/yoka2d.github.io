@@ -165,7 +165,7 @@ body:not(.quoting) .dock{display:none}
 
 @media(max-width:480px){.petPair label,#petFeatures label{font-size:13px;padding:8px;gap:5px}.petPair{grid-template-columns:1fr}.petFollow{font-size:14px}}
 #petPrefs h4{font-size:16px;margin:15px 0 8px}
-#petFeatures label:last-child{grid-column:1/-1}
+
 #petForm .trigger,#bondSystem{padding:14px;margin:12px 0;border:1px solid #e4dcf7;background:#fcfbff;border-radius:14px;font-size:14px;min-width:0}
 #petForm .trigger summary{overflow-wrap:anywhere}
 #petForm .trigger[open] summary{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
@@ -204,6 +204,20 @@ body:not(.quoting) .dock{display:none}
 #petForm .animSource small{margin-top:6px;line-height:1.5;color:#695886}
 #petForm .effect+.animSource{margin-top:7px}
 @media(max-width:360px){#petForm .animSource label{font-size:12px}}
+#petForm .animSource>div,.matchModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#petForm .animSource label,.matchModes label{grid-column:auto;justify-content:center;min-width:0}
+.matchModes label{border:1px solid var(--line);border-radius:9px;background:white}
+.matchModes label:has(:checked){border-color:#a88cee;color:#673ace;background:#f2edff}
+#petForm .bondRange{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
+#petForm .bondRange label{grid-template-columns:minmax(0,1fr)}
+#petForm .bondRange small,.bondSettings small,.timeBox small{line-height:1.55}
+#bondSystem h4{margin:0 0 3px}
+#bondSystem .bondRange{margin-top:14px}
+#petForm input[type=time]{width:100%;min-width:0;height:42px;padding:6px;border:1px solid #ded9eb;background:white;border-radius:9px;font-size:16px}
+.exactLabel{display:grid;grid-template-columns:58px minmax(0,1fr);margin:8px 0}
+.bondTitle{margin-top:10px}.rewardHint{margin:5px 0}
+#petForm .warn{margin-top:4px}
+@media(max-width:520px){#bondSystem .bondRange{grid-template-columns:1fr}}
 </style></head>
 <body><header><div class="wrap top"><strong><span class="brand"></span>Yoka Studio</strong><nav><a href="#services">服务价格</a><a href="#guide">委托指南</a><a href="#quote">算报价</a></nav></div></header>
 <div class="intro"><div class="wrap scene"><div class="bio">
@@ -288,7 +302,7 @@ body:not(.quoting) .dock{display:none}
 <h4>桌宠互动需求</h4>
 <p>每项触发内容填写一张表。同一次触发可组合多个效果，按一项计费。</p>
 <div id="triggers"></div>
-<div id="bondSystem" hidden><h4>全局好感度范围</h4><div class="bondRange"><label>最低数值<input class="lo" type="text" maxlength="12" placeholder="如 10"></label><label>最高数值<input class="hi" type="text" maxlength="12" placeholder="如 50"></label></div><small class="warn" role="status"></small></div>
+<div id="bondSystem" hidden><h4>好感度全局设置</h4><small>选填</small><div class="bondRange"><label>初始值<input class="initial" data-field="初始值" type="text" maxlength="12" placeholder="选填"><small>首次加载时的好感度，应在最小值与最大值之间。</small></label><label>最小值<input class="lo" data-field="最小值" type="text" maxlength="12" placeholder="选填"><small>好感度下限。</small></label><label>最大值<input class="hi" data-field="最大值" type="text" maxlength="12" placeholder="选填"><small>好感度上限。</small></label><label>激活时奖励<input class="activeReward" data-field="激活时奖励" type="text" maxlength="12" placeholder="选填"><small>模型加载期间每分钟的奖励值，通常为正数。</small></label><label>非激活时奖励<input class="inactiveReward" data-field="非激活时奖励" type="text" maxlength="12" placeholder="选填"><small>模型未加载时每分钟的奖励值，通常为负数。</small></label><label>每日奖励限制<input class="daily" data-field="每日奖励限制" type="text" maxlength="12" placeholder="选填"><small>每天可获得的奖励上限。</small></label></div><small class="warn" role="status"></small></div>
 </div>
 <template id="triggerTemplate">
 <details class="trigger" open><summary></summary>
@@ -299,22 +313,29 @@ body:not(.quoting) .dock{display:none}
 </fieldset>
 <label class="bondTitle"><input type="checkbox" class="bond">好感度系统</label>
 <div class="bondSettings" hidden>
-<label><input type="checkbox" class="limit">仅在指定好感度范围内触发</label>
-<div class="bondRange"><label>触发下限<input class="lo" type="text" maxlength="12" placeholder="如 10"></label><label>触发上限<input class="hi" type="text" maxlength="12" placeholder="如 50"></label></div>
+<label><input type="checkbox" class="limit">限制触发所需的好感度</label>
+<div class="limitBox" hidden>
+<div class="matchModes"><label><input type="radio" class="rangeMode" checked>范围</label><label><input type="radio" class="exactMode">等于</label></div>
+<div class="bondRange"><label>最小值<input class="lo" type="text" maxlength="12" placeholder="如 10"><small>触发事件所需的最低好感度。</small></label><label>最大值<input class="hi" type="text" maxlength="12" placeholder="如 50"><small>触发事件所需的最高好感度。</small></label></div>
+<label class="exactLabel">等于<input class="exactValue" type="text" maxlength="12" placeholder="如 30"></label>
+<small>选择「等于」时，只有好感度等于指定值才会触发。</small></div>
 <label><input type="checkbox" class="change">触发后改变好感度</label>
-<label class="deltaLabel">好感度变化<input class="delta" type="text" maxlength="12" placeholder="如 +5 或 -3"></label>
+<label class="deltaLabel">奖励<input class="delta" type="text" maxlength="12" placeholder="如 +5 或 -3"></label>
+<small class="rewardHint">奖励是成功触发后增加的好感度。正数增加，负数减少。</small>
 <small class="warn" role="status"></small></div>
+<label class="bondTitle"><input class="timed" type="checkbox">定时触发</label>
+<div class="timeBox" hidden><div class="bondRange"><label>开始时间<input type="time" class="from"></label><label>结束时间<input type="time" class="until"></label></div><small class="timeHint"></small></div>
 </details></template>
 <details id="petGuide"><summary>桌宠绑定与约稿须知</summary>
 <h4>文件与费用</h4>
-<p>已有 Live2D 模型可直接配置桌宠，绑定按每项触发内容 ¥50 计算。若需新做动画，动画费按复杂度另计。只有拆分 PSD 时，建模费根据所需可动性另报，再加绑定费。如需同时适配 VTube Studio（VTS）面捕，另加 ¥100，此费用仅含面捕适配，不含建模费。</p>
+<p>已有 Live2D 模型可直接配置桌宠，绑定按每项触发内容 ¥50 计算。若需新做动画，动画制作每项 ¥50 起，按复杂度浮动。只有拆分 PSD 时，建模费根据所需可动性另报，再加绑定费。如需同时适配 VTube Studio（VTS）面捕，另加 ¥100，此费用仅含面捕适配，不含建模费。</p>
 <h4>如何触发互动</h4>
 <p>任意图层都可指定为触发区域，例如脸颊、前发或尾巴。点击可直接触发；拖动时按住鼠标，移离该区域后松开；抚摸时按住鼠标，在区域内来回移动几次再松开。</p>
 <p>同一区域可设置多个效果，并指定各自的出现概率。可切换表情、播放动画、通过显示或隐藏图层切换手势或姿势，也可播放语音或显示文字。请提供对应的音频文件和文本。</p>
 <h4>加载、闲置与点击特效</h4>
 <p>模型加载时可播放初始动画。可设置鼠标与桌面点击特效。无操作一段时间后可自动播放闲置动画，等待时长可指定。</p>
 <h4>触发条件与好感度</h4>
-<p>可限制触发时段、指定生日或设置好感度范围，达到条件后解锁其他效果。好感度可设置初始值、最小值、最大值、待机每分钟增长值和每日奖励上限。每项效果均可独立设定好感度增加、减少或不变。</p>
+<p>可限制触发时段、指定生日或设置好感度范围，达到条件后解锁其他效果。好感度可设置初始值、最小值、最大值、激活和非激活时的每分钟奖励和每日奖励上限。每项效果均可独立设定好感度增加、减少或不变。</p>
 <p>请在配置说明中列出各区域的互动效果、出现概率、触发条件、好感度增减数值。</p>
 </details></div>
 <fieldset id="trade"><legend>交易方式</legend>
@@ -436,6 +457,7 @@ function syncTriggers(n){
   const i=host.children.length
   if(!triggerCache[i]){
    triggerCache[i]=$('triggerTemplate').content.firstElementChild.cloneNode(true)
+   triggerCache[i].querySelectorAll('.matchModes input').forEach(x=>x.name='match'+i)
    triggerCache[i].querySelectorAll('.animSource input').forEach(x=>x.name='triggerSource'+i)
   }
   host.append(triggerCache[i])
@@ -453,7 +475,7 @@ function petConfig(n){
   const choice=box.querySelector('input:checked')?.value
   if(choice==='需要制作')made++
   if(!choice)pending++
-  box.querySelector('small').textContent=!choice?'请选择动画来源':choice==='需要制作'?'制作费按动画复杂度另行报价。':'请提供对应的动画文件。'
+  box.querySelector('small').textContent=!choice?'请选择动画来源，制作费每项 ¥50 起。':choice==='需要制作'?'制作费每项 ¥50 起，按复杂度浮动。':'请提供对应的动画文件。'
   return '（'+(choice||'动画来源待确认')+'）'
  }
  petChecks.forEach(x=>{
@@ -475,8 +497,19 @@ function petConfig(n){
   const warn=lo===null||hi===null?'请填写上下限数字。':lo>hi?'下限不能高于上限。':''
   return {lo,hi,warn,text:warn?'待确认':lo+' 至 '+hi}
  }
- const system=useBond?bounds($('bondSystem')):null
- $('bondSystem').querySelector('.warn').textContent=system?.warn||''
+ const system={},settings=[],errors=[]
+ if(useBond){
+  $('bondSystem').querySelectorAll('input').forEach(x=>{
+   if(!x.value.trim())return
+   const value=number(x)
+   if(value===null){errors.push(x.dataset.field+'请填数字。');return}
+   system[x.className]=value
+   settings.push(x.dataset.field+'：'+value)
+  })
+  if(system.lo>system.hi)errors.push('最小值不能超过最大值。')
+  if(system.initial<system.lo||system.initial>system.hi)errors.push('初始值超出全局范围。')
+ }
+ $('bondSystem').querySelector('.warn').textContent=errors.join(' ')
  active.forEach((card,i)=>{
   const q=k=>card.querySelector(k),area=q('.zone').value.trim(),parts=[]
   const title='触发 '+(i+1)+' · '+(area||'区域待填写')
@@ -491,16 +524,21 @@ function petConfig(n){
   })
   const enabled=q('.bond').checked,limited=q('.limit').checked,changed=q('.change').checked
   q('.bondSettings').hidden=!enabled
-  q('.bondRange').hidden=!limited
+  const exact=q('.exactMode').checked
+  q('.limitBox').hidden=!limited
+  q('.bondRange').hidden=exact
+  q('.exactLabel').hidden=!exact
+  q('.rewardHint').hidden=!changed
   q('.deltaLabel').hidden=!changed
   const warnings=[]
   if(enabled){
    let limit='不限'
    if(limited){
-    const b=bounds(card)
+    const v=exact?number(q('.exactValue')):null
+    const b=exact?{lo:v,hi:v,text:v===null?'待确认':'等于 '+v,warn:v===null?'请填写指定好感度。':''}:bounds(card)
     limit=b.text
     if(b.warn)warnings.push(b.warn)
-    else if(!system.warn&&(b.lo<system.lo||b.hi>system.hi)){warnings.push('触发范围超出全局好感度范围。');limit+='（请核对）'}
+    else if(b.lo<system.lo||b.hi>system.hi){warnings.push('触发范围超出全局好感度范围。');limit+='（请核对）'}
    }
    let delta='不变'
    if(changed){
@@ -508,12 +546,21 @@ function petConfig(n){
     if(v===null){warnings.push('请填写好感度变化值，可填正数或负数。');delta='待确认'}
     else delta=(v>0?'+':'')+v
    }
-   parts.push('好感度范围：'+limit+'，变化：'+delta)
+   parts.push('好感度条件：'+limit+'，奖励：'+delta)
   }
   q('.warn').textContent=warnings.join(' ')
+  const timed=q('.timed').checked
+  q('.timeBox').hidden=!timed
+  if(timed){
+   const from=q('.from').value,to=q('.until').value
+   const problem=!from||!to?'请填写开始和结束时间。':from===to?'开始和结束时间不能相同。':''
+   const next=from>to
+   q('.timeHint').textContent=problem||(next?'结束时间为次日。':'仅在所选时段内触发。')
+   parts.push('定时触发：'+(problem?'时段待确认':from+' 至 '+(next?'次日 ':'')+to))
+  }
   entries.push([title,parts.join('\n')])
  })
- if(system)entries.push(['全局好感度范围',system.text])
+ if(settings.length||errors.length)entries.push(['好感度全局设置',[...settings,...errors].join('\n')])
  return {entries,made,pending}
 }
 function special(){
@@ -521,14 +568,15 @@ function special(){
  if(mode==='pet'){
   const n=qty($('petCount').value)||1,psd=$('petPSD').checked,vts=psd&&$('petVTS').checked
   const {entries:config,made,pending}=petConfig(n)
-  const total=n*50+(vts?100:0),suffix=psd||made||pending||custom?' 起':''
+  const total=n*50+made*50+(vts?100:0),suffix=psd||made||pending||custom?' 起':''
   const lines=[['桌宠绑定 × '+n,(psd?'拆分 PSD':'已有 Live2D 模型')+' · ¥50 / 项',cash(n*50)]]
   if(psd)lines.push(['桌宠建模','根据可动性报价','另行报价'])
-  if(made)lines.push(['动画制作需求 × '+made,'按动画复杂度报价','另行报价'])
+  if(made)lines.push(['动画制作 × '+made,'每项 ¥50 起，按复杂度浮动',cash(made*50)+' 起'])
   if(vts)lines.push(['VTS 面捕适配','仅适配费，不含建模费',cash(100)])
   const notes=['适用软件 Live2DViewerEX，最终费用以配置说明确认为准。',$('offline').checked?'线下转账，不含手续费。':'线上平台交易，不含手续费。']
-  if(pending)notes.unshift('有 '+pending+' 项动画来源待确认，如需制作则另行报价。')
-  if(made||custom)notes.unshift('另行报价的项目未计入合计。')
+  if(pending)notes.unshift('有 '+pending+' 项动画来源待确认，若需制作每项 ¥50 起。')
+  if(custom)notes.unshift('补充需求费用未计入合计。')
+  if(made)notes.unshift('已计入动画制作起价，最终费用按复杂度确定。')
   if(psd)notes.unshift('仅提供拆分 PSD，须另付建模费，未计入合计。')
   return {lines,config,subtotal:psd,total:cash(total)+suffix,pay:$('offline').checked?[['线下定金','¥50'],[psd?'已知费用尾款':'预计尾款',cash(total-50)+suffix]]:[],notes}
  }
