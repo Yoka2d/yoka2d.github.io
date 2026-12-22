@@ -92,6 +92,8 @@ a{color:inherit;text-decoration:none}
 .hero img{filter:drop-shadow(0 5px 6px #6a389528)}
 #services{padding:40px 0}
 #services h2,#guide h2{font-size:23px;margin-bottom:18px}
+#services h2{margin-bottom:4px}
+#services .rightsNote{display:block;color:#6c687f;font-size:14px;line-height:1.6;margin:0 0 18px}
 .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .service{--accent:#754aca;--tint:#f2ecff;background:white;border:1px solid #e8e2f4;padding:clamp(16px,2vw,25px);border-radius:18px;display:flex;flex-direction:column}
 .service:nth-child(2){--accent:#b34678;--tint:#fff0f6}
@@ -283,13 +285,14 @@ body:not(.quoting) .dock{display:none}
 </div></div>
 <div class="wrap">
 <div id="services"><h2>服务与报价</h2>
+<small class="rightsNote">报价均包括商用权</small>
 <div class="choices">
 <div class="service"><h3><i data-i="layers"></i>Live2D 建模</h3>
 <a href="#quote" data-model="0">全身模型<span>¥4,500 起</span></a>
 <a href="#quote" data-model="1">半身模型<span>¥3,500 起</span></a>
 <a href="#quote" data-model="2">Q 版模型<span>¥2,000 起</span></a></div>
 <div class="service"><h3><i><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 8.5v7l5.5-3.5z"/></svg></i>动图制作</h3>
-<p><strong style="color:var(--accent)">¥240 起</strong>，含商用权。<br>可选待机循环或加入个性动作，另可选配背景/氛围动态。</p>
+<p><strong style="color:var(--accent)">¥240 起</strong><br>可选待机循环或加入个性动作，另可选配背景/氛围动态。</p>
 <a href="#quote" class="cta" data-mode="gif">估算动图价格</a></div>
 <div class="service"><h3><i data-i="pet"></i>桌宠绑定</h3>
 <p><strong style="color:var(--accent)">每个区域首项 ¥50</strong>，同一区域每增加一项互动 +¥30。<br>支持已有模型绑定，也可提供拆分 PSD 委托建模。</p>
