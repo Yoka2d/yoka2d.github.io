@@ -176,7 +176,14 @@ body:not(.quoting) .dock{display:none}
 #petForm #petPrefs input:disabled{background:#f2f1f7;border-color:#efedf5;color:#958fa6}
 #petForm #petPrefs input:disabled::placeholder{color:transparent}
 #petForm #petPrefs input:focus-visible{outline:2px solid #ab8beb;outline-offset:1px}
-.methods{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.methods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}
+.methods small{display:block;color:#737387;font-size:12px;line-height:1.55;margin:5px 2px 0;text-align:center;text-wrap:balance}
+@media(max-width:1100px){.methods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#petForm .trigger summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px;list-style:none}
+#petForm .trigger summary::-webkit-details-marker{display:none}
+.trigger summary:before{content:'▸'}
+.trigger[open] summary:before{content:'▾'}
+.triggerPrice{font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
 .methods label{justify-content:center;border:1px solid var(--line);border-radius:9px;background:white}
 .methods label:has(:checked){background:#f1ebff;color:#6742bf;border-color:#b8a4ef}
 .effect,.zoneLabel,.deltaLabel{display:grid;grid-template-columns:102px minmax(0,1fr);gap:6px;align-items:center;margin-top:7px}
@@ -305,9 +312,9 @@ body:not(.quoting) .dock{display:none}
 <div id="bondSystem" hidden><h4>好感度全局设置</h4><small>选填</small><div class="bondRange"><label>初始值<input class="initial" data-field="初始值" type="text" maxlength="12" placeholder="选填"><small>首次加载时的好感度，应在最小值与最大值之间。</small></label><label>最小值<input class="lo" data-field="最小值" type="text" maxlength="12" placeholder="选填"><small>好感度下限。</small></label><label>最大值<input class="hi" data-field="最大值" type="text" maxlength="12" placeholder="选填"><small>好感度上限。</small></label><label>激活时奖励<input class="activeReward" data-field="激活时奖励" type="text" maxlength="12" placeholder="选填"><small>模型加载期间每分钟的奖励值，通常为正数。</small></label><label>非激活时奖励<input class="inactiveReward" data-field="非激活时奖励" type="text" maxlength="12" placeholder="选填"><small>模型未加载时每分钟的奖励值，通常为负数。</small></label><label>每日奖励限制<input class="daily" data-field="每日奖励限制" type="text" maxlength="12" placeholder="选填"><small>每天可获得的奖励上限。</small></label></div><small class="warn" role="status"></small></div>
 </div>
 <template id="triggerTemplate">
-<details class="trigger" open><summary></summary>
+<details class="trigger" open><summary><span class="triggerName"></span><span class="triggerPrice" aria-label="绑定费50元">¥50</span></summary>
 <label class="zoneLabel">触发区域<input class="zone" type="text" placeholder="如腮红、脸颊、头顶" maxlength="80"></label>
-<fieldset><legend>触发方式</legend><div class="methods"><label><input type="checkbox" value="点击">点击</label><label><input type="checkbox" value="拖动">拖动</label><label><input type="checkbox" value="抚摸">抚摸</label></div></fieldset>
+<fieldset><legend>触发方式</legend><div class="methods"><div><label><input type="checkbox" value="点击">点击</label><small>鼠标单击</small></div><div><label><input type="checkbox" value="拖拽">拖拽</label><small>参数值随鼠标移动改变</small></div><div><label><input type="checkbox" value="抚摸">抚摸</label><small>参数值随鼠标移动距离累加</small></div><div><label><input type="checkbox" value="按压">按压</label><small>鼠标持续按住左键</small></div></div></fieldset>
 <fieldset><legend>触发效果</legend><small>可多选</small>
 <div class="effect"><label><input type="checkbox" value="切换表情">切换表情</label><input type="text" maxlength="200" aria-label="切换表情内容" disabled placeholder="如脸红、眯眼笑"></div><div class="effect"><label><input type="checkbox" value="播放动画">播放动画</label><input type="text" maxlength="200" aria-label="播放动画内容" disabled placeholder="如尾巴摇摆"></div><fieldset class="animSource" hidden><legend>播放动画来源</legend><div><label><input type="radio" name="triggerSource" value="已有动画">已有动画</label><label><input type="radio" name="triggerSource" value="需要制作">需要制作</label></div><small>请选择动画来源</small></fieldset><div class="effect"><label><input type="checkbox" value="切换手势">切换手势</label><input type="text" maxlength="200" aria-label="切换手势内容" disabled placeholder="如比心、挥手"></div><div class="effect"><label><input type="checkbox" value="播放语音">播放语音</label><input type="text" maxlength="200" aria-label="播放语音内容" disabled placeholder="语音内容或文件名"></div><div class="effect"><label><input type="checkbox" value="显示文字">显示文字</label><input type="text" maxlength="200" aria-label="显示文字内容" disabled placeholder="填写要显示的文字"></div>
 </fieldset>
@@ -328,9 +335,9 @@ body:not(.quoting) .dock{display:none}
 </details></template>
 <details id="petGuide"><summary>桌宠绑定与约稿须知</summary>
 <h4>文件与费用</h4>
-<p>已有 Live2D 模型可直接配置桌宠，绑定按每项触发内容 ¥50 计算。若需新做动画，动画制作每项 ¥50 起，按复杂度浮动。只有拆分 PSD 时，建模费根据所需可动性另报，再加绑定费。如需同时适配 VTube Studio（VTS）面捕，另加 ¥100，此费用仅含面捕适配，不含建模费。</p>
+<p>已有 Live2D 模型可直接配置桌宠，绑定按每项触发内容 ¥50 计算。如需制作每项50元起，按动画复杂度浮动。只有拆分 PSD 时，建模费根据所需可动性另报，再加绑定费。如需同时适配 VTube Studio（VTS）面捕，另加 ¥100，此费用仅含面捕适配，不含建模费。</p>
 <h4>如何触发互动</h4>
-<p>任意图层都可指定为触发区域，例如脸颊、前发或尾巴。点击可直接触发；拖动时按住鼠标，移离该区域后松开；抚摸时按住鼠标，在区域内来回移动几次再松开。</p>
+<p>任意图层都可指定为触发区域，例如脸颊、前发或尾巴。点击指鼠标单击。拖拽时，参数值随鼠标移动改变。抚摸时，参数值随鼠标移动距离累加。按压时，持续按住鼠标左键。</p>
 <p>同一区域可设置多个效果，并指定各自的出现概率。可切换表情、播放动画、通过显示或隐藏图层切换手势或姿势，也可播放语音或显示文字。请提供对应的音频文件和文本。</p>
 <h4>加载、闲置与点击特效</h4>
 <p>模型加载时可播放初始动画。可设置鼠标与桌面点击特效。无操作一段时间后可自动播放闲置动画，等待时长可指定。</p>
@@ -475,7 +482,7 @@ function petConfig(n){
   const choice=box.querySelector('input:checked')?.value
   if(choice==='需要制作')made++
   if(!choice)pending++
-  box.querySelector('small').textContent=!choice?'请选择动画来源，制作费每项 ¥50 起。':choice==='需要制作'?'制作费每项 ¥50 起，按复杂度浮动。':'请提供对应的动画文件。'
+  box.querySelector('small').textContent=!choice?'请选择动画来源，如需制作每项50元起。':choice==='需要制作'?'如需制作每项50元起，按复杂度浮动。':'请提供对应的动画文件。'
   return '（'+(choice||'动画来源待确认')+'）'
  }
  petChecks.forEach(x=>{
@@ -513,7 +520,7 @@ function petConfig(n){
  active.forEach((card,i)=>{
   const q=k=>card.querySelector(k),area=q('.zone').value.trim(),parts=[]
   const title='触发 '+(i+1)+' · '+(area||'区域待填写')
-  q('summary').textContent=title
+  q('.triggerName').textContent=title
   const ways=Array.from(card.querySelectorAll('.methods input:checked'),x=>x.value)
   parts.push('方式：'+(ways.join('、')||'待确认'))
   card.querySelectorAll('.effect').forEach(el=>{
@@ -574,7 +581,7 @@ function special(){
   if(made)lines.push(['动画制作 × '+made,'每项 ¥50 起，按复杂度浮动',cash(made*50)+' 起'])
   if(vts)lines.push(['VTS 面捕适配','仅适配费，不含建模费',cash(100)])
   const notes=['适用软件 Live2DViewerEX，最终费用以配置说明确认为准。',$('offline').checked?'线下转账，不含手续费。':'线上平台交易，不含手续费。']
-  if(pending)notes.unshift('有 '+pending+' 项动画来源待确认，若需制作每项 ¥50 起。')
+  if(pending)notes.unshift('有 '+pending+' 项动画来源待确认，如需制作每项50元起。')
   if(custom)notes.unshift('补充需求费用未计入合计。')
   if(made)notes.unshift('已计入动画制作起价，最终费用按复杂度确定。')
   if(psd)notes.unshift('仅提供拆分 PSD，须另付建模费，未计入合计。')
