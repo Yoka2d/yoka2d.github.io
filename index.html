@@ -124,7 +124,7 @@ body:not(.quoting) .dock{display:none}
 #modes{display:flex;gap:5px;background:#efebfc;border-radius:13px;padding:5px;width:fit-content;margin-bottom:18px}
 #modes button{flex:1 0 auto;color:#61567c}
 #modes [aria-pressed=true]{background:white;color:#7046de;box-shadow:0 2px 8px #40227712}
-#terms,#gifForm,#petForm{width:100%;border-top:1px solid var(--line);padding-top:14px;margin:8px 0 0}
+#gifForm,#petForm{width:100%;border-top:1px solid var(--line);padding-top:14px;margin:8px 0 0}
 #terms summary{cursor:pointer;color:var(--p);font-weight:600}#terms p{margin:12px 0 0}
 #petForm p,#gifForm caption{font-size:14px;line-height:1.7;color:#68647c;text-align:left;margin:0 0 12px}
 #gifForm table{width:100%;table-layout:fixed;border-spacing:3px;font-size:15px}
@@ -247,6 +247,21 @@ body:not(.quoting) .dock{display:none}
 .timeHint{margin-top:8px;color:#65549a}
 .timeHint.invalid{color:#af3654}
 @media(max-width:590px){.timeFields{grid-template-columns:1fr}}
+.base details.notice{width:100%;padding:0;margin:8px 0 0;border:1px solid #cbb8fa;border-radius:13px;background:#fff;overflow:hidden}
+.base details.notice summary{display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none;color:#5226b1;background:linear-gradient(105deg,#ede6ff,#f6f2ff);font-size:16px;font-weight:700;line-height:1.4;min-height:54px;padding:12px 16px}
+.notice summary::-webkit-details-marker{display:none}
+.base details.notice summary:hover{background:#e9e0ff}
+.notice summary:focus-visible{outline:2px solid #673cca;outline-offset:-3px}
+.notice .readMore{margin-left:auto;display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;white-space:nowrap}
+.readMore:before{content:"展开"}
+.notice[open] .readMore:before{content:"收起"}
+.readMore:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.notice[open] .readMore:after{transform:translateY(2px) rotate(225deg)}
+.noticeBody{padding:2px 17px 16px;font-size:14px;line-height:1.85;color:#524d66}
+.noticeBody h4{color:#46376a;margin:14px 0 4px}
+.noticeBody p{margin:5px 0}
+.base #rigForm,.base #petForm{margin-top:0;padding-top:8px;border-top:0}
+@media(max-width:470px){.base details.notice summary{gap:7px;padding:11px 10px;font-size:15px;min-height:49px}.notice .readMore{font-size:13px;gap:6px}.noticeBody{padding-inline:12px}}
 </style></head>
 <body><header><div class="wrap top"><strong><span class="brand"></span>Yoka Studio</strong><nav><a href="#services">服务价格</a><a href="#guide">委托指南</a><a href="#quote">算报价</a></nav></div></header>
 <div class="intro"><div class="wrap scene"><div class="bio">
@@ -289,6 +304,24 @@ body:not(.quoting) .dock{display:none}
 <div id="modes" role="group" aria-label="报价类型"><button data-mode="rig">Live2D 建模</button><button data-mode="gif">动图制作</button><button data-mode="pet">桌宠绑定</button></div>
 <main><section>
 <article class="base"><h2><i data-i="layers"></i><span id="baseTitle">基础建模</span></h2><b id="base"></b>
+<details class="notice" id="terms"><summary><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>建模标准与委托须知</span><span class="readMore" aria-hidden="true"></span></summary><div class="noticeBody">
+<p>统一制作精度，头部 X 约 45°，身体 XYZ 约 20°，全身精细物理、4×3 口型与歪嘴，赠送 3 个静态按键。立绘需拆分侧发及后顶发。纯侧面需看成图和需求单独报价。</p>
+<p>检查 PSD 拆分 → 面部表情 → 物理 → 九轴 → 按键与动画 → 最终确认，常规工期约 30 天。交付前调试 VTube Studio 并绑定按键。</p>
+<p>VB 口型包含歪嘴、鼓脸、嘴唇中间张开、张唇抿唇、嘴巴横向扩张收缩、唇上抬、下巴向下及五官联动。需在 Steam 购买 VBridger，吐舌不包含在全套口型内，需单独计费并提供对应图层。不接他人工程单独制作口型。</p>
+<p>报价不含手续费。多手势或多套服装适配另计，中途增改需求会增加费用及工期。确认交付一个月后仅修复 BUG。默认商用，不出售工程文件，未经事先约定不可转为公皮出售。</p>
+<p>正比使用全身或半身附加价，Q 版使用专属价格。桌宠如需额外功能，请手动确认单价。</p></div></details>
+<details class="notice" hidden id="petGuide"><summary><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>桌宠绑定与约稿须知</span><span class="readMore" aria-hidden="true"></span></summary><div class="noticeBody">
+<h4>文件与费用</h4>
+<p>已有 Live2D 模型可直接配置桌宠，绑定按每项触发内容 ¥50 计算。如需制作每项50元起，按动画复杂度浮动。只有拆分 PSD 时，建模费根据所需可动性另报，再加绑定费。如需同时适配 VTube Studio（VTS）面捕，另加 ¥100，此费用仅含面捕适配，不含建模费。</p>
+<h4>如何触发互动</h4>
+<p>任意图层都可指定为触发区域，例如脸颊、前发或尾巴。点击指鼠标单击。拖拽时，参数值随鼠标移动改变。抚摸时，参数值随鼠标移动距离累加。按压时，持续按住鼠标左键。</p>
+<p>同一区域可设置多个效果，并指定各自的出现概率。可切换表情、播放动画、通过显示或隐藏图层切换手势或姿势，也可播放语音或显示文字。请提供对应的音频文件和文本。</p>
+<h4>加载、闲置与点击特效</h4>
+<p>模型加载时可播放初始动画。可设置鼠标与桌面点击特效。无操作一段时间后可自动播放闲置动画，等待时长可指定。</p>
+<h4>触发条件与好感度</h4>
+<p>仅当满足时间条件时，互动才可执行。可设置月、日、时、分及持续时间（分钟）。选择生日时，采用用户在程序设置中填写的生日。也可结合好感度限制互动。好感度可设置初始值、最小值、最大值、激活和非激活时的每分钟奖励和每日奖励上限。每项效果均可独立设定好感度增加、减少或不变。</p>
+<p>请在配置说明中列出各区域的互动效果、出现概率、触发条件、好感度增减数值。</p>
+</div></details>
 <div id="rigForm" class="cnfields fields">
 <label>模型类型<span class="currency"><select id="type"><option>全身 · ¥4,500 起</option><option>半身 · ¥3,500 起</option><option>Q 版 · ¥2,000 起</option></select></span></label>
 <label>档期<span class="currency"><select id="rush"><option>正常排期</option><option>插档（×1.2–2）</option><option>当天速通（×2）</option></select></span></label>
@@ -371,28 +404,12 @@ body:not(.quoting) .dock{display:none}
 <label class="durationRow">持续时间（分钟）<input class="duration" type="number" inputmode="numeric" min="1" step="1" placeholder="如 30"></label>
 <small class="timeHint" role="status"></small></div>
 </div></template>
-<details id="petGuide"><summary>桌宠绑定与约稿须知</summary>
-<h4>文件与费用</h4>
-<p>已有 Live2D 模型可直接配置桌宠，绑定按每项触发内容 ¥50 计算。如需制作每项50元起，按动画复杂度浮动。只有拆分 PSD 时，建模费根据所需可动性另报，再加绑定费。如需同时适配 VTube Studio（VTS）面捕，另加 ¥100，此费用仅含面捕适配，不含建模费。</p>
-<h4>如何触发互动</h4>
-<p>任意图层都可指定为触发区域，例如脸颊、前发或尾巴。点击指鼠标单击。拖拽时，参数值随鼠标移动改变。抚摸时，参数值随鼠标移动距离累加。按压时，持续按住鼠标左键。</p>
-<p>同一区域可设置多个效果，并指定各自的出现概率。可切换表情、播放动画、通过显示或隐藏图层切换手势或姿势，也可播放语音或显示文字。请提供对应的音频文件和文本。</p>
-<h4>加载、闲置与点击特效</h4>
-<p>模型加载时可播放初始动画。可设置鼠标与桌面点击特效。无操作一段时间后可自动播放闲置动画，等待时长可指定。</p>
-<h4>触发条件与好感度</h4>
-<p>仅当满足时间条件时，互动才可执行。可设置月、日、时、分及持续时间（分钟）。选择生日时，采用用户在程序设置中填写的生日。也可结合好感度限制互动。好感度可设置初始值、最小值、最大值、激活和非激活时的每分钟奖励和每日奖励上限。每项效果均可独立设定好感度增加、减少或不变。</p>
-<p>请在配置说明中列出各区域的互动效果、出现概率、触发条件、好感度增减数值。</p>
-</details></div>
+</div>
 <fieldset id="trade"><legend>交易方式</legend>
 <label><input id="offline" name="trade" type="radio" value="offline">线下转账</label>
 <label><input id="online" name="trade" type="radio" value="online" checked>线上平台交易</label>
 </fieldset>
-<details id="terms"><summary>建模标准与委托须知</summary>
-<p>统一制作精度，头部 X 约 45°，身体 XYZ 约 20°，全身精细物理、4×3 口型与歪嘴，赠送 3 个静态按键。立绘需拆分侧发及后顶发。纯侧面需看成图和需求单独报价。</p>
-<p>检查 PSD 拆分 → 面部表情 → 物理 → 九轴 → 按键与动画 → 最终确认，常规工期约 30 天。交付前调试 VTube Studio 并绑定按键。</p>
-<p>VB 口型包含歪嘴、鼓脸、嘴唇中间张开、张唇抿唇、嘴巴横向扩张收缩、唇上抬、下巴向下及五官联动。需在 Steam 购买 VBridger，吐舌不包含在全套口型内，需单独计费并提供对应图层。不接他人工程单独制作口型。</p>
-<p>报价不含手续费。多手势或多套服装适配另计，中途增改需求会增加费用及工期。确认交付一个月后仅修复 BUG。默认商用，不出售工程文件，未经事先约定不可转为公皮出售。</p>
-<p>正比使用全身或半身附加价，Q 版使用专属价格。桌宠如需额外功能，请手动确认单价。</p></details>
+
 </article>
 <article class="options"><div class="title"><h2><i data-i="grid"></i>附加项目</h2><small>选择所需数量</small></div>
 <div id="rows"></div></article>
@@ -716,6 +733,7 @@ function choose(next,t){
  $('request').value=drafts[mode]||'';$(payments[mode]?'offline':'online').checked=true
  $('request').placeholder={rig:'例如：特殊动作、服装适配或期望交期',gif:'请描述动作、时长、循环方式、用途和期望交期',pet:'可补充各项触发的出现概率、时间限制、闲置时长及期望交期。'}[mode]
  for(const key in names)$(key+'Form').hidden=key!==mode
+ $('petGuide').hidden=mode!=='pet'
  $('terms').hidden=document.querySelector('.options').hidden=mode!=='rig'
  $('trade').hidden=mode==='gif'
  $('calcTitle').textContent=names[mode]+'报价'
