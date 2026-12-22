@@ -28,7 +28,9 @@ details{font-size:14px;color:#65617a;line-height:1.8;margin-top:14px}summary{cur
 #modal:has(.sheets){width:min(94%,615px)}
 .sheets img{width:100%;display:block;border-radius:12px;-webkit-touch-callout:default;user-select:auto}
 .sheets a{display:flex;justify-content:center;align-items:center;text-decoration:none;border-radius:9px;font-size:15px;height:43px;margin:10px 0 16px}
-.sheets small{margin-bottom:10px}.sheets .actions{margin:0 0 12px;justify-content:space-between}
+.sheets small{margin-bottom:10px}
+.sheets .saveTip{background:#f5f1ff;color:#564976;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.7;margin:0 0 12px}
+.saveTip #toBrief{display:inline;padding:0;height:auto;font:inherit;font-weight:650;color:#6237c5;text-decoration:underline;text-underline-offset:3px}.sheets .actions{margin:0 0 12px;justify-content:space-between}
 @media(max-width:850px){#picture{grid-column:1/-1;margin:0}}
 @media(max-width:380px){#total{font-size:clamp(22px,7.4vw,28px)}#total.long{font-size:21px}}
 @media(min-width:851px) and (max-width:1100px){#total{font-size:26px}#total.long{font-size:21px}}
@@ -964,7 +966,8 @@ $('picture').onclick=async()=>{
  try{
   await art.decode()
   let pages=picturePages(art)
-  show('报价图片预览','<div class="sheets"><small>手机可长按图片保存，也可下载高清 PNG。</small></div>')
+  show('报价图片预览','<div class="sheets"><small>手机可长按图片保存，也可下载高清 PNG。</small><p class="saveTip">如果图片无法保存，可能与 QQ 等应用的内置浏览器有关。可以点这里<button id="toBrief" type="button">查看清单文字</button>，复制后发给瑶酱 Yoka。</p></div>')
+  $('toBrief').onclick=()=>{modal.close();$('textPreview').click()}
   const parent=document.querySelector('.sheets')
   pages.forEach((url,i)=>{
    const img=new Image(),link=document.createElement('a')
