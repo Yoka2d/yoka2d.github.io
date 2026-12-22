@@ -292,7 +292,7 @@ body:not(.quoting) .dock{display:none}
 <p><strong style="color:var(--accent)">¥240 起</strong>，含商用权。<br>可选待机循环或加入个性动作，另可选配背景/氛围动态。</p>
 <a href="#quote" class="cta" data-mode="gif">估算动图价格</a></div>
 <div class="service"><h3><i data-i="pet"></i>桌宠绑定</h3>
-<p><strong style="color:var(--accent)">¥50 / 项</strong>，按互动数量计费。<br>支持已有模型绑定，也可提供拆分 PSD 委托建模。</p>
+<p><strong style="color:var(--accent)">每个区域首项 ¥50</strong>，同一区域每增加一项互动 +¥30。<br>支持已有模型绑定，也可提供拆分 PSD 委托建模。</p>
 <a href="#quote" data-mode="pet" class="cta">估算桌宠价格</a></div>
 </div></div>
 <div id="guide"><h2>委托指南</h2><ol>
@@ -312,7 +312,7 @@ body:not(.quoting) .dock{display:none}
 <p>正比使用全身或半身附加价，Q 版使用专属价格。桌宠如需额外功能，请手动确认单价。</p></div></details>
 <details class="notice" hidden id="petGuide"><summary><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>桌宠绑定与约稿须知</span><span class="readMore" aria-hidden="true"></span></summary><div class="noticeBody">
 <h4>文件与费用</h4>
-<p>已有 Live2D 模型可直接配置桌宠，绑定按每项触发内容 ¥50 计算。如需制作每项50元起，按动画复杂度浮动。只有拆分 PSD 时，建模费根据所需可动性另报，再加绑定费。如需同时适配 VTube Studio（VTS）面捕，另加 ¥100，此费用仅含面捕适配，不含建模费。</p>
+<p>已有 Live2D 模型可直接配置桌宠，每个区域的第 1 项互动收取 ¥50，同一区域从第 2 项起每项 ¥30。新增区域重新按首项 ¥50 计算。如需制作动画，每项 ¥50 起，按动画复杂度浮动。只有拆分 PSD 时，建模费根据所需可动性另报，再加绑定费。如需同时适配 VTube Studio（VTS）面捕，另加 ¥100，此费用仅含面捕适配，不含建模费。</p>
 <h4>如何触发互动</h4>
 <p>任意图层都可指定为触发区域，例如脸颊、前发或尾巴。点击指鼠标单击。拖拽时，参数值随鼠标移动改变。抚摸时，参数值随鼠标移动距离累加。按压时，持续按住鼠标左键。</p>
 <p>同一区域可设置多个效果，并指定各自的出现概率。可切换表情、播放动画、通过显示或隐藏图层切换手势或姿势，也可播放语音或显示文字。请提供对应的音频文件和文本。</p>
@@ -348,7 +348,7 @@ body:not(.quoting) .dock{display:none}
 <p id="petHelp">提供已完成的 Live2D 模型即可直接绑定。</p></fieldset>
 <div id="vtsRow" hidden>
 <strong>需先建模，建模费另行报价</strong>
-<p>建模费根据模型所需的可动性确定。桌宠绑定费按每项触发内容 ¥50 另计。</p>
+<p>建模费根据模型所需的可动性确定。绑定费另计，每个区域首项 ¥50，后续每项 ¥30。</p>
 <label><input type="checkbox" id="petVTS">加购 VTS 面捕适配 <b>+¥100</b></label>
 <small>¥100 仅为 VTube Studio 面捕适配费，不含建模费。</small>
 </div>
@@ -356,13 +356,13 @@ body:not(.quoting) .dock{display:none}
 <button type="button" id="petMinus" aria-label="减少触发区域数量">−</button>
 <input type="number" inputmode="numeric" id="petCount" min="1" max="99" value="1">
 <button type="button" id="petPlus" aria-label="增加触发区域数量">+</button></div></div>
-<p>每项互动 ¥50。同一区域有多项互动时，在该区域下方填写互动数。</p>
+<p>每个区域的首项互动 ¥50，同一区域从第 2 项起每项 ¥30。</p>
 
 <div id="petPrefs">
 <h4>全局设置</h4>
 <div id="petFeatures"><label><input type="checkbox" value="加载初始动画">加载初始动画</label><fieldset class="animSource" hidden><legend>初始动画来源</legend><div><label><input type="radio" name="startSource" value="已有动画">已有动画</label><label><input type="radio" name="startSource" value="需要制作">需要制作</label></div><small>请选择动画来源</small></fieldset><label><input type="checkbox" value="闲置动画">闲置动画</label><fieldset class="animSource" hidden><legend>闲置动画来源</legend><div><label><input type="radio" name="idleSource" value="已有动画">已有动画</label><label><input type="radio" name="idleSource" value="需要制作">需要制作</label></div><small>请选择动画来源</small></fieldset><label><input type="checkbox" value="鼠标与桌面点击特效">鼠标与桌面点击特效</label></div>
 <h4>桌宠互动需求</h4>
-<p>每个区域只需填写一次。一次互动可组合多个效果，按一项计费。</p>
+<p>同一区域的互动请填在一起，首项 ¥50，后续每项 ¥30。一次互动可组合多个效果，只算一项。</p>
 <div id="triggers"></div>
 <div id="bondSystem" hidden><h4>好感度全局设置</h4><small>选填</small><div class="bondRange"><label>初始值<input class="initial" data-field="初始值" type="text" maxlength="12" placeholder="选填"><small>首次加载时的好感度，应在最小值与最大值之间。</small></label><label>最小值<input class="lo" data-field="最小值" type="text" maxlength="12" placeholder="选填"><small>好感度下限。</small></label><label>最大值<input class="hi" data-field="最大值" type="text" maxlength="12" placeholder="选填"><small>好感度上限。</small></label><label>激活时奖励<input class="activeReward" data-field="激活时奖励" type="text" maxlength="12" placeholder="选填"><small>模型加载期间每分钟的奖励值，通常为正数。</small></label><label>非激活时奖励<input class="inactiveReward" data-field="非激活时奖励" type="text" maxlength="12" placeholder="选填"><small>模型未加载时每分钟的奖励值，通常为负数。</small></label><label>每日奖励限制<input class="daily" data-field="每日奖励限制" type="text" maxlength="12" placeholder="选填"><small>每天可获得的奖励上限。</small></label></div><small class="warn" role="status"></small></div>
 </div>
@@ -512,6 +512,8 @@ const unitPrice=(i,j)=>rates[i][j]
 const money=cash
 const petChecks=Array.from(document.querySelectorAll('#petFeatures input[type=checkbox]'))
 const triggerCache=[]
+const firstFee=50,extraFee=30
+const bindingFee=(regions,interactions)=>regions*firstFee+(interactions-regions)*extraFee
 function syncTriggers(n){
  const host=$('triggers'),active=[]
  while(host.children.length>n)host.lastElementChild.remove()
@@ -534,11 +536,11 @@ function syncTriggers(n){
   const multi=get('.multi').checked,size=multi?Math.max(2,qty(get('.multiCount').value)):1
   const area=get('.zone').value.trim()||'区域待填写',title='区域 '+(i+1)+' · '+area
   get('.triggerName').textContent=title
-  get('.triggerPrice').textContent=cash(size*50)
+  get('.triggerPrice').textContent=cash(bindingFee(1,size))
   get('.multiBox').hidden=!multi
   get('.less').disabled=size<=2
   get('.more').disabled=size>=99
-  get('.multiHint').textContent='共 '+size+' 项互动 × ¥50，绑定费 '+cash(size*50)+'。取消勾选只保留第 1 项参与报价。'
+  get('.multiHint').textContent='首项 ¥50，另加 '+(size-1)+' 项 × ¥30，本区域绑定费 '+cash(bindingFee(1,size))+'。取消勾选只保留第 1 项参与报价。'
   const list=get('.interactions')
   while(list.children.length>size)list.lastElementChild.remove()
   for(let k=0;k<size;k++){
@@ -546,7 +548,7 @@ function syncTriggers(n){
     const item=$('interactionTemplate').content.firstElementChild.cloneNode(true)
     item.querySelectorAll('.matchModes input').forEach(x=>x.name='match'+i+'_'+k)
     item.querySelectorAll('.animSource input').forEach(x=>x.name='triggerSource'+i+'_'+k)
-    item.querySelector('.interactionTitle').innerHTML='<span>互动 '+(k+1)+'</span><span>¥50</span>'
+    item.querySelector('.interactionTitle').innerHTML='<span>互动 '+(k+1)+'</span><span>'+cash(k===0?firstFee:extraFee)+'</span>'
     zone.cards[k]=item
    }
    const card=zone.cards[k]
@@ -672,8 +674,9 @@ function special(){
  if(mode==='pet'){
   const n=qty($('petCount').value)||1,psd=$('petPSD').checked,vts=psd&&$('petVTS').checked
   const {entries:config,made,pending,itemsCount}=petConfig(n)
-  const total=itemsCount*50+made*50+(vts?100:0),suffix=psd||made||pending||custom?' 起':''
-  const lines=[['桌宠绑定 × '+itemsCount,(psd?'拆分 PSD':'已有 Live2D 模型')+' · ¥50 / 项',cash(itemsCount*50)]]
+  const total=bindingFee(n,itemsCount)+made*50+(vts?100:0),suffix=psd||made||pending||custom?' 起':''
+  const lines=[['区域首项互动 × '+n,(psd?'拆分 PSD':'已有 Live2D 模型')+' · 每个区域首项 ¥50',cash(n*firstFee)]]
+  if(itemsCount>n)lines.push(['同区域追加互动 × '+(itemsCount-n),'第 2 项起每项 ¥30',cash((itemsCount-n)*extraFee)])
   if(psd)lines.push(['桌宠建模','根据可动性报价','另行报价'])
   if(made)lines.push(['动画制作 × '+made,'每项 ¥50 起，按复杂度浮动',cash(made*50)+' 起'])
   if(vts)lines.push(['VTS 面捕适配','仅适配费，不含建模费',cash(100)])
