@@ -526,19 +526,55 @@ function previewButtons(i){
  if(!clips)return ''
  return '<div class="sampleChoices">'+clips.map(([label,key])=>'<button type="button" class="sampleBtn" data-clip="'+key+'" aria-label="预览'+label+'" aria-haspopup="dialog">▶ '+label+'</button>').join('')+'</div>'
 }
+const recentSamples=new Map()
+let sampleTimer, pendingClip
+function stopSample(root){
+ const video=root?.querySelector('video.sampleLarge')
+ if(video){video.pause();video.remove()}
+}
+function hideSample(){
+ clearTimeout(sampleTimer)
+ pendingClip=null
+ const panel=document.getElementById('expressionSample')
+ stopSample(panel)
+ panel?.remove()
+}
+function playSample(root,btn){
+ const key=btn.dataset.clip
+ let video=recentSamples.get(key)
+ if(!video||video.error){
+   video=document.createElement('video')
+   video.className='sampleLarge'
+   video.setAttribute('aria-label',btn.getAttribute('aria-label').slice(2)+'示例')
+   video.muted=video.loop=video.playsInline=true
+   video.src=key+'-lite.mp4'
+ }else if(video.readyState)video.currentTime=0
+ recentSamples.delete(key)
+ recentSamples.set(key,video)
+ if(recentSamples.size>4){
+   const first=recentSamples.keys().next().value
+   const old=recentSamples.get(first)
+   recentSamples.delete(first)
+   old.pause();old.removeAttribute('src');old.load()
+ }
+ root.append(video)
+ video.onerror=()=>{if(video.parentNode===root)video.replaceWith('视频加载失败，请稍后再试。')}
+ video.play().catch(()=>{if(video.isConnected)video.controls=true})
+}
 function bindExpressionSample(row){
  const buttons=row.querySelectorAll('.sampleBtn')
  const title=btn=>btn.getAttribute('aria-label').slice(2)+' · 效果示例'
- const sample=btn=>'<video class="sampleLarge" aria-label="'+title(btn)+'" autoplay muted loop playsinline src="'+btn.dataset.clip+'-480.mp4"></video>'
- function play(video){
-   video.muted=true
-   video.play().catch(()=>{if(video.isConnected)video.controls=true})
- }
- const hide=()=>document.getElementById('expressionSample')?.remove()
  function hover(e,btn){
-   if(document.getElementById('expressionSample')?.dataset.clip===btn.dataset.clip)return
    if(e.pointerType!=='mouse'||innerWidth<=850||modal.open)return
-   hide()
+   if(pendingClip===btn||document.getElementById('expressionSample')?.dataset.clip===btn.dataset.clip)return
+   hideSample()
+   pendingClip=btn
+   sampleTimer=setTimeout(()=>{
+     pendingClip=null
+     if(row.matches(':hover')&&!modal.open)openSample(btn)
+   },130)
+ }
+ function openSample(btn){
    const box=$('summary').getBoundingClientRect()
    const panel=document.createElement('div')
    panel.id='expressionSample'
@@ -546,11 +582,9 @@ function bindExpressionSample(row){
    panel.setAttribute('aria-hidden','true')
    const size=Math.min(box.width,innerHeight-110)
    Object.assign(panel.style,{width:size+'px',left:(box.left+(box.width-size)/2)+'px'})
-   panel.innerHTML='<b>'+title(btn)+'</b>'+sample(btn)
-   const video=panel.querySelector('video')
-   video.onerror=()=>panel.remove()
+   panel.innerHTML='<b>'+title(btn)+'</b>'
    document.body.append(panel)
-   play(video)
+   playSample(panel,btn)
    const rect=row.getBoundingClientRect()
    const height=panel.getBoundingClientRect().height
    const centered=rect.top+(rect.height-height)/2
@@ -558,22 +592,21 @@ function bindExpressionSample(row){
  }
  row.onpointerenter=e=>hover(e,document.elementFromPoint(e.clientX,e.clientY)?.closest('.sampleBtn')||buttons[0])
  row.onpointermove=e=>{
-   if(!document.getElementById('expressionSample'))hover(e,e.target.closest('.sampleBtn')||buttons[0])
+   if(!pendingClip&&!document.getElementById('expressionSample'))hover(e,e.target.closest('.sampleBtn')||buttons[0])
  }
- row.onpointerleave=hide
+ row.onpointerleave=hideSample
  buttons.forEach(btn=>{
- btn.onpointerenter=e=>hover(e,btn)
- btn.onclick=()=>{
-   hide()
-   show(title(btn),sample(btn))
-   const video=modal.querySelector('video')
-   play(video)
-   modal.addEventListener('close',()=>{video.pause();video.remove()},{once:true})
- }
+   btn.onpointerenter=e=>hover(e,btn)
+   btn.onclick=()=>{
+     hideSample()
+     show(title(btn),'')
+     playSample($('content'),btn)
+     modal.addEventListener('close',()=>stopSample(modal),{once:true})
+   }
  })
 }
-for(const evt of ['resize','scroll','blur'])window.addEventListener(evt,()=>document.getElementById('expressionSample')?.remove(),{passive:true})
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('expressionSample')?.remove()})
+for(const evt of ['resize','scroll','blur'])window.addEventListener(evt,hideSample,{passive:true})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideSample()})
 function renderRows(){
  $('rows').innerHTML=items.map(([name,p,k,h],i)=>{
  const color=colors[i%colors.length]
