@@ -282,6 +282,7 @@ body:not(.quoting) .dock{display:none}
 #expressionSample{position:fixed;z-index:30;pointer-events:none;background:white;border:1px solid #e3dafc;border-radius:18px;padding:10px;box-shadow:0 12px 42px #37266924}
 #expressionSample video,.sampleLarge{aspect-ratio:1;display:block;width:100%;border-radius:12px;object-fit:contain;max-height:72vh}
 #expressionSample b{display:block;padding:4px 6px 12px;color:var(--p)}
+#rows .sampleChoices{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}#rows .sampleChoices .sampleBtn{margin:0;min-height:29px;padding:4px 8px}#rows .sampleBtn:is(:hover,:focus-visible){background:#6746cf;color:white}
 #rows .sampleBtn{display:inline-flex;align-items:center;background:#f1edff;color:#6543be;border-radius:20px;font-size:12px;padding:4px 9px;margin-left:6px;white-space:nowrap;vertical-align:middle}
 @media(hover:hover){#rows .row:has(.sampleBtn):hover{background:#f8f6ff}}
 </style></head>
@@ -516,24 +517,36 @@ function payment(m,lo,hi){
 $('layers').oninput=update
 $('layers').onblur=()=>{if($('layers').value)$('layers').value=Math.min(99999,Math.max(0,Math.floor(+$('layers').value)))}
 
+const previewClips=[
+ [['静态表情','static'],['服装配饰穿脱','outfit']],
+ [['动态表情','dynamic']]
+]
+function previewButtons(i){
+ const clips=previewClips[i]
+ if(!clips)return ''
+ return '<div class="sampleChoices">'+clips.map(([label,key])=>'<button type="button" class="sampleBtn" data-clip="'+key+'" aria-label="预览'+label+'" aria-haspopup="dialog">▶ '+label+'</button>').join('')+'</div>'
+}
 function bindExpressionSample(row){
- const btn=row.querySelector('.sampleBtn')
- const sample='<video class="sampleLarge" aria-label="静态表情按键示例" autoplay muted loop playsinline src="static-expression.mp4"></video>'
+ const buttons=row.querySelectorAll('.sampleBtn')
+ const title=btn=>btn.getAttribute('aria-label').slice(2)+' · 效果示例'
+ const sample=btn=>'<video class="sampleLarge" aria-label="'+title(btn)+'" autoplay muted loop playsinline src="'+btn.dataset.clip+'-480.mp4"></video>'
  function play(video){
    video.muted=true
    video.play().catch(()=>{if(video.isConnected)video.controls=true})
  }
  const hide=()=>document.getElementById('expressionSample')?.remove()
- row.onpointerenter=e=>{
+ function hover(e,btn){
+   if(document.getElementById('expressionSample')?.dataset.clip===btn.dataset.clip)return
    if(e.pointerType!=='mouse'||innerWidth<=850||modal.open)return
    hide()
    const box=$('summary').getBoundingClientRect()
    const panel=document.createElement('div')
    panel.id='expressionSample'
+   panel.dataset.clip=btn.dataset.clip
    panel.setAttribute('aria-hidden','true')
    const size=Math.min(box.width,innerHeight-110)
    Object.assign(panel.style,{width:size+'px',left:(box.left+(box.width-size)/2)+'px'})
-   panel.innerHTML='<b>静态表情按键 · 效果示例</b>'+sample
+   panel.innerHTML='<b>'+title(btn)+'</b>'+sample(btn)
    const video=panel.querySelector('video')
    video.onerror=()=>panel.remove()
    document.body.append(panel)
@@ -543,24 +556,31 @@ function bindExpressionSample(row){
    const centered=rect.top+(rect.height-height)/2
    panel.style.top=Math.max(16,Math.min(centered,innerHeight-height-16))+'px'
  }
+ row.onpointerenter=e=>hover(e,document.elementFromPoint(e.clientX,e.clientY)?.closest('.sampleBtn')||buttons[0])
+ row.onpointermove=e=>{
+   if(!document.getElementById('expressionSample'))hover(e,e.target.closest('.sampleBtn')||buttons[0])
+ }
  row.onpointerleave=hide
+ buttons.forEach(btn=>{
+ btn.onpointerenter=e=>hover(e,btn)
  btn.onclick=()=>{
    hide()
-   show('静态表情按键 · 效果示例',sample)
+   show(title(btn),sample(btn))
    const video=modal.querySelector('video')
    play(video)
    modal.addEventListener('close',()=>{video.pause();video.remove()},{once:true})
  }
+ })
 }
 for(const evt of ['resize','scroll','blur'])window.addEventListener(evt,()=>document.getElementById('expressionSample')?.remove(),{passive:true})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('expressionSample')?.remove()})
 function renderRows(){
  $('rows').innerHTML=items.map(([name,p,k,h],i)=>{
  const color=colors[i%colors.length]
- return `<div class="row"><div class="item"><span style="display:flex;color:${color};background:${color}18;border-radius:11px">${icon(k)}</span><div>${name}${i===0?'<button type="button" class="sampleBtn" aria-label="预览静态表情按键" aria-haspopup="dialog">▶ 示例</button>':""}<small id="hint${i}"></small></div></div><div class="cost" id="price${i}"></div><div class="step"><button aria-label="减少 ${name}" data-add="-1">${icon('minus')}</button><input type="number" inputmode="numeric" min="0" max="99" aria-label="${name} 数量" value="${counts[i]}"><button aria-label="增加 ${name}" data-add="1">${icon('plus')}</button></div></div>`
+ return `<div class="row"><div class="item"><span style="display:flex;color:${color};background:${color}18;border-radius:11px">${icon(k)}</span><div>${name}<small id="hint${i}"></small>${previewButtons(i)}</div></div><div class="cost" id="price${i}"></div><div class="step"><button aria-label="减少 ${name}" data-add="-1">${icon('minus')}</button><input type="number" inputmode="numeric" min="0" max="99" aria-label="${name} 数量" value="${counts[i]}"><button aria-label="增加 ${name}" data-add="1">${icon('plus')}</button></div></div>`
  }).join('')
  Array.from($('rows').children).forEach((el,i)=>{
- if(i===0)bindExpressionSample(el)
+ if(previewClips[i])bindExpressionSample(el)
  let input=el.querySelector('input')
  input.oninput=()=>{counts[i]=qty(input.value);update()}
  input.onblur=()=>input.value=counts[i]
