@@ -583,13 +583,13 @@ function bindExpressionSample(row){
    },130)
  }
  function openSample(btn){
-   const box=$('summary').getBoundingClientRect()
+   const left=row.closest('.options').getBoundingClientRect().right+6
    const panel=document.createElement('div')
    panel.id='expressionSample'
    panel.dataset.clip=btn.dataset.clip
    panel.setAttribute('aria-hidden','true')
-   const size=Math.min(278,box.width,innerHeight-110)
-   Object.assign(panel.style,{width:size+'px',left:(box.left+(box.width-size)/2)+'px'})
+   const size=Math.min(278,document.documentElement.clientWidth-left-8,innerHeight-110)
+   Object.assign(panel.style,{width:size+'px',left:left+'px'})
    panel.innerHTML='<b>'+title(btn)+'</b>'
    document.body.append(panel)
    playSample(panel,btn)
