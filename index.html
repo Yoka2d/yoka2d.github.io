@@ -280,7 +280,7 @@ body:not(.quoting) .dock{display:none}
 #toast{max-width:92vw;width:max-content;text-align:center;pointer-events:none}
 </style><style>
 #expressionSample{position:fixed;z-index:30;pointer-events:none;background:white;border:1px solid #e3dafc;border-radius:18px;padding:10px;box-shadow:0 12px 42px #37266924}
-#expressionSample img,.sampleLarge{display:block;width:100%;border-radius:12px;object-fit:contain;max-height:72vh}
+#expressionSample video,.sampleLarge{aspect-ratio:1;display:block;width:100%;border-radius:12px;object-fit:contain;max-height:72vh}
 #expressionSample b{display:block;padding:4px 6px 12px;color:var(--p)}
 #rows .sampleBtn{display:inline-flex;align-items:center;background:#f1edff;color:#6543be;border-radius:20px;font-size:12px;padding:4px 9px;margin-left:6px;white-space:nowrap;vertical-align:middle}
 @media(hover:hover){#rows .row:has(.sampleBtn):hover{background:#f8f6ff}}
@@ -518,7 +518,11 @@ $('layers').onblur=()=>{if($('layers').value)$('layers').value=Math.min(99999,Ma
 
 function bindExpressionSample(row){
  const btn=row.querySelector('.sampleBtn')
- const src='static-expression.webp'
+ const sample='<video class="sampleLarge" aria-label="静态表情按键示例" autoplay muted loop playsinline src="static-expression.mp4"></video>'
+ function play(video){
+   video.muted=true
+   video.play().catch(()=>{if(video.isConnected)video.controls=true})
+ }
  const hide=()=>document.getElementById('expressionSample')?.remove()
  row.onpointerenter=e=>{
    if(e.pointerType!=='mouse'||innerWidth<=850||modal.open)return
@@ -529,16 +533,24 @@ function bindExpressionSample(row){
    panel.setAttribute('aria-hidden','true')
    const size=Math.min(box.width,innerHeight-110)
    Object.assign(panel.style,{width:size+'px',left:(box.left+(box.width-size)/2)+'px'})
-   panel.innerHTML='<b>静态表情按键 · 效果示例</b><img width="500" height="500" style="height:auto;aspect-ratio:1" alt="" src="'+src+'">'
-   panel.querySelector('img').onerror=()=>panel.remove()
+   panel.innerHTML='<b>静态表情按键 · 效果示例</b>'+sample
+   const video=panel.querySelector('video')
+   video.onerror=()=>panel.remove()
    document.body.append(panel)
+   play(video)
    const rect=row.getBoundingClientRect()
    const height=panel.getBoundingClientRect().height
    const centered=rect.top+(rect.height-height)/2
    panel.style.top=Math.max(16,Math.min(centered,innerHeight-height-16))+'px'
  }
  row.onpointerleave=hide
- btn.onclick=()=>{hide();show('静态表情按键 · 效果示例','<img class="sampleLarge" alt="静态表情按键示例" src="'+src+'">')}
+ btn.onclick=()=>{
+   hide()
+   show('静态表情按键 · 效果示例',sample)
+   const video=modal.querySelector('video')
+   play(video)
+   modal.addEventListener('close',()=>{video.pause();video.remove()},{once:true})
+ }
 }
 for(const evt of ['resize','scroll','blur'])window.addEventListener(evt,()=>document.getElementById('expressionSample')?.remove(),{passive:true})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('expressionSample')?.remove()})
