@@ -278,6 +278,12 @@ body:not(.quoting) .dock{display:none}
 .copyActions button{flex:1 1 auto;min-height:44px;font-size:14px;background:#f1ecff;color:#623cc8}
 .copyActions #retryCopy{background:#7046de;color:white}
 #toast{max-width:92vw;width:max-content;text-align:center;pointer-events:none}
+</style><style>
+#expressionSample{position:fixed;z-index:30;pointer-events:none;background:white;border:1px solid #e3dafc;border-radius:18px;padding:10px;box-shadow:0 12px 42px #37266924}
+#expressionSample img,.sampleLarge{display:block;width:100%;border-radius:12px;object-fit:contain;max-height:72vh}
+#expressionSample b{display:block;padding:4px 6px 12px;color:var(--p)}
+#rows .sampleBtn{display:inline-flex;align-items:center;background:#f1edff;color:#6543be;border-radius:20px;font-size:12px;padding:4px 9px;margin-left:6px;white-space:nowrap;vertical-align:middle}
+@media(hover:hover){#rows .row:has(.sampleBtn):hover{background:#f8f6ff}}
 </style></head>
 <body><header><div class="wrap top"><strong><span class="brand"></span>Yoka Studio</strong><nav><a href="#services">服务价格</a><a href="#guide">委托指南</a><a href="#quote">算报价</a></nav></div></header>
 <div class="intro"><div class="wrap scene"><div class="bio">
@@ -510,16 +516,39 @@ function payment(m,lo,hi){
 $('layers').oninput=update
 $('layers').onblur=()=>{if($('layers').value)$('layers').value=Math.min(99999,Math.max(0,Math.floor(+$('layers').value)))}
 
+function bindExpressionSample(row){
+ const btn=row.querySelector('.sampleBtn')
+ const src='static-expression.webp'
+ const hide=()=>document.getElementById('expressionSample')?.remove()
+ row.onpointerenter=e=>{
+   if(e.pointerType!=='mouse'||innerWidth<=850||modal.open)return
+   hide()
+   const box=$('summary').getBoundingClientRect()
+   const panel=document.createElement('div')
+   panel.id='expressionSample'
+   panel.setAttribute('aria-hidden','true')
+   const size=Math.min(box.width,innerHeight-110)
+   Object.assign(panel.style,{width:size+'px',left:(box.left+(box.width-size)/2)+'px',top:Math.max(16,Math.min(box.top,innerHeight-size-80))+'px'})
+   panel.innerHTML='<b>静态表情按键 · 效果示例</b><img width="500" height="500" style="height:auto;aspect-ratio:1" alt="" src="'+src+'">'
+   panel.querySelector('img').onerror=()=>panel.remove()
+   document.body.append(panel)
+ }
+ row.onpointerleave=hide
+ btn.onclick=()=>{hide();show('静态表情按键 · 效果示例','<img class="sampleLarge" alt="静态表情按键示例" src="'+src+'">')}
+}
+for(const evt of ['resize','scroll','blur'])window.addEventListener(evt,()=>document.getElementById('expressionSample')?.remove(),{passive:true})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('expressionSample')?.remove()})
 function renderRows(){
  $('rows').innerHTML=items.map(([name,p,k,h],i)=>{
  const color=colors[i%colors.length]
- return `<div class="row"><div class="item"><span style="display:flex;color:${color};background:${color}18;border-radius:11px">${icon(k)}</span><div>${name}<small id="hint${i}"></small></div></div><div class="cost" id="price${i}"></div><div class="step"><button aria-label="减少 ${name}" data-add="-1">${icon('minus')}</button><input type="number" inputmode="numeric" min="0" max="99" aria-label="${name} 数量" value="${counts[i]}"><button aria-label="增加 ${name}" data-add="1">${icon('plus')}</button></div></div>`
+ return `<div class="row"><div class="item"><span style="display:flex;color:${color};background:${color}18;border-radius:11px">${icon(k)}</span><div>${name}${i===0?'<button type="button" class="sampleBtn" aria-label="预览静态表情按键" aria-haspopup="dialog">▶ 示例</button>':""}<small id="hint${i}"></small></div></div><div class="cost" id="price${i}"></div><div class="step"><button aria-label="减少 ${name}" data-add="-1">${icon('minus')}</button><input type="number" inputmode="numeric" min="0" max="99" aria-label="${name} 数量" value="${counts[i]}"><button aria-label="增加 ${name}" data-add="1">${icon('plus')}</button></div></div>`
  }).join('')
  Array.from($('rows').children).forEach((el,i)=>{
+ if(i===0)bindExpressionSample(el)
  let input=el.querySelector('input')
  input.oninput=()=>{counts[i]=qty(input.value);update()}
  input.onblur=()=>input.value=counts[i]
- el.querySelectorAll('button').forEach(b=>b.onclick=()=>{counts[i]=qty(counts[i]+Number(b.dataset.add));input.value=counts[i];update()})
+ el.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{counts[i]=qty(counts[i]+Number(b.dataset.add));input.value=counts[i];update()})
  })
 }
 let mode='rig',frame=0,action=0
@@ -804,7 +833,7 @@ function update(){
  Array.from($('rows').children).forEach((el,i)=>{
   let n=counts[i],p=price(i)
   el.classList.toggle('used',!!n)
-  el.querySelector('button').disabled=n===0
+  el.querySelector('.step button').disabled=n===0
   el.querySelector('[data-add="1"]').disabled=n>=99
   $('hint'+i).textContent=hint(i)
   $('price'+i).textContent=p?cash(p)+(starting(i)?' 起':''):'另行报价'
