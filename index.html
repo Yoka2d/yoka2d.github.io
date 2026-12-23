@@ -289,7 +289,9 @@ body:not(.quoting) .dock{display:none}
 #modal:has(video.sampleLarge) .title{padding:12px}
 #modal:has(video.sampleLarge) #heading{font-size:15px}
 #expressionSample video,.sampleLarge{aspect-ratio:1;display:block;width:100%;border-radius:12px;object-fit:contain;max-height:72vh}
-#expressionSample b{display:block;padding:4px 6px 12px;color:var(--p)}
+#expressionSample b{display:block;padding:4px 6px 6px;color:var(--p)}
+.sampleLoadNote{display:block;font-size:12px;line-height:1.5;color:#756d87;margin:0 6px 9px}
+#modal:has(video.sampleLarge) .sampleLoadNote{margin:0 0 9px}
 #rows .sampleChoices{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}#rows .sampleChoices .sampleBtn{margin:0;min-height:29px;padding:4px 8px}#rows .sampleBtn:is(:hover,:focus-visible){background:#6746cf;color:white}
 #rows .sampleBtn{display:inline-flex;align-items:center;background:#f1edff;color:#6543be;border-radius:20px;font-size:12px;padding:4px 9px;margin-left:6px;white-space:nowrap;vertical-align:middle}
 @media(hover:hover){#rows .row:has(.sampleBtn):hover{background:#f8f6ff}}
@@ -332,7 +334,7 @@ body:not(.quoting) .dock{display:none}
 <li><b>02　选择功能</b><p>选择服务，再填写对应的制作需求。特殊要求可以写在「其他需求」里。</p></li>
 <li><b>03　发给瑶酱</b><p>复制清单或保存报价图片，连同立绘一起发给我。最终价格和档期以沟通确认为准。</p></li>
 </ol></div></div>
-<div class="wrap"><div class="heading" id="quote"><h2 style="font-size:23px"><span id="calcTitle">Live2D 建模报价</span> <small id="unit">CNY</small></h2><button id="reset">重置</button></div>
+<div class="wrap"><div class="heading" id="quote"><h2 style="font-size:23px"><span id="calcTitle">Live2D 建模报价</span></h2><button id="reset">重置</button></div>
 <div id="modes" role="group" aria-label="报价类型"><button data-mode="rig">Live2D 建模</button><button data-mode="gif">动图制作</button><button data-mode="pet">桌宠绑定</button></div>
 <main><section>
 <article class="base"><h2><i data-i="layers"></i><span id="baseTitle">基础建模</span></h2><b id="base"></b>
@@ -527,7 +529,8 @@ $('layers').onblur=()=>{if($('layers').value)$('layers').value=Math.min(99999,Ma
 
 const previewClips=[
  [['静态表情','static'],['服装配饰穿脱','outfit']],
- [['动态表情','dynamic']]
+ [['动态表情','dynamic']],
+ [['VBridger 全套口型','vbridger']]
 ]
 function previewButtons(i){
  const clips=previewClips[i]
@@ -565,8 +568,11 @@ function playSample(root,btn){
    recentSamples.delete(first)
    old.pause();old.removeAttribute('src');old.load()
  }
- root.append(video)
- video.onerror=()=>{if(video.parentNode===root)video.replaceWith('视频加载失败，请稍后再试。')}
+ const note=document.createElement('small')
+ note.className='sampleLoadNote'
+ note.textContent='视频较大，加载时间较长，请稍等'
+ root.append(note,video)
+ video.onerror=()=>{if(video.parentNode===root){note.remove();video.replaceWith('视频加载失败，请稍后再试。')}}
  video.play().catch(()=>{if(video.isConnected)video.controls=true})
 }
 function bindExpressionSample(row){
@@ -803,7 +809,7 @@ function special(){
   if(psd)lines.push(['桌宠建模','根据可动性报价','另行报价'])
   if(made)lines.push(['动画制作 × '+made,'每项 ¥50 起，按复杂度浮动',cash(made*50)+' 起'])
   if(vts)lines.push(['VTS 面捕适配','仅适配费，不含建模费',cash(100)])
-  const notes=['适用软件 Live2DViewerEX，最终费用以配置说明确认为准。',$('offline').checked?'线下转账，不含手续费。':'线上平台交易，不含手续费。']
+  const notes=['适用软件 Live2DViewerEX，最终费用以配置说明确认为准。',$('offline').checked?'线下转账，不含手续费。':'线上平台交易不含手续费。']
   if(pending)notes.unshift('有 '+pending+' 项动画来源待确认，如需制作每项50元起。')
   if(custom)notes.unshift('补充需求费用未计入合计。')
   if(made)notes.unshift('已计入动画制作起价，最终费用按复杂度确定。')
@@ -888,7 +894,7 @@ function estimate(){
  let pay=payment(m,lo,hi)
  let notes=['仅供预算参考，最终价格以建模师确认为准。']
  if(pending)notes.unshift('另行报价的需求未计入合计。')
- notes.push($('offline').checked?'线下转账，平台手续费未计入。':'线上平台交易，不含平台手续费。')
+ notes.push($('offline').checked?'线下转账，平台手续费未计入。':'线上平台交易不含平台手续费。')
  if(counts[2])notes.push('VBridger 不含吐舌，需自行购买软件。')
  return {m,lines,lo,hi,pay,notes,total:range(lo,hi),extra,sub}
 }
@@ -903,7 +909,7 @@ function update(){
  const copies=qty($('copies').value)||1
  $('gifMinus').disabled=copies<=1
  $('gifPlus').disabled=copies>=99
- $('unit').textContent='CNY'
+
  const a=estimate()
  $('base').textContent=a.m?cash(a.m.base):a.total
  if(a.m)
@@ -934,7 +940,7 @@ function update(){
 }
 function brief(){
  const a=estimate()
- return ['瑶酱 Yoka · '+names[mode]+'需求','',...a.lines.map(([name,detail,val])=>name+(detail?' ('+detail+')':'')+' — '+val),...(a.config||[]).map(([title,sub])=>'\n'+title+'\n'+sub),$('request').value.trim(),(a.subtotal?'已知费用（不含建模）':'预估总价')+' · '+a.total+' '+'CNY',...a.pay.map(x=>x.join(' — ')),'',...a.notes].join('\n')
+ return ['瑶酱 Yoka · '+names[mode]+'需求','',...a.lines.map(([name,detail,val])=>name+(detail?' ('+detail+')':'')+' — '+val),...(a.config||[]).map(([title,sub])=>'\n'+title+'\n'+sub),$('request').value.trim(),(a.subtotal?'已知费用（不含建模）':'预估总价')+' · '+a.total,...a.pay.map(x=>x.join(' — ')),'',...a.notes].join('\n')
 }
 function openBrief(value,message){
  if(modal.open)return
@@ -1038,7 +1044,7 @@ renderRows();choose('rig')
   textAt(names[mode]+'预算',88,172,51,ink,700,'left',595)
   textAt('瑶酱 Yoka',90,240,28,muted,500,'left',570)
   textAt('项目明细',90,352,27,muted,600)
-  textAt(('金额')+'  /  '+'CNY',988,352,26,muted,600,'right')
+  textAt('金额',988,352,26,muted,600,'right')
   let y=392
   for(let r of page){
    box(88,y,904,2,0,light)
@@ -1063,7 +1069,7 @@ renderRows();choose('rig')
    notes.forEach(n=>{textAt(n,90,y,26,muted,500,'left',890);y+=40})
   }
   textAt('✦  Yoka Studio',90,height-80,25,purple,600)
-  textAt(pages.length>1?(index+1)+' / '+pages.length:'Live2D  ·  '+'CNY',988,height-80,24,muted,500,'right')
+  textAt(pages.length>1?(index+1)+' / '+pages.length:'Live2D',988,height-80,24,muted,500,'right')
   return canvas.toDataURL('image/png')
  })
 }
@@ -1084,7 +1090,7 @@ $('picture').onclick=async()=>{
    link.href=href
    modal.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(href),30000),{once:true})
    img.alt='报价单第 '+(i+1)+' 页'
-   link.download='Yoka-'+'CNY'+'-'+'Estimate'+'-'+(i+1)+'.png'
+   link.download='Yoka-Estimate-'+(i+1)+'.png'
    link.className='primary';link.textContent='下载 PNG 图片'+(pages.length>1?' ('+(i+1)+'/'+pages.length+')':'')
    parent.append(link,img)
    if(navigator.share&&navigator.canShare){
