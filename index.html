@@ -289,6 +289,10 @@ body:not(.quoting) .dock{display:none}
 #modal:has(video.sampleLarge) .title{padding:12px}
 #modal:has(video.sampleLarge) #heading{font-size:15px}
 #expressionSample video,.sampleLarge{aspect-ratio:1;display:block;width:100%;border-radius:12px;object-fit:contain;max-height:72vh}
+.samplePair{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.samplePair video{min-width:0;height:auto}
+#modal:has(.samplePair video.sampleLarge){width:676px;max-width:96vw}
+#modal .samplePair{grid-template-columns:repeat(2,minmax(0,1fr))}
 #expressionSample b{display:block;padding:4px 6px 6px;color:var(--p)}
 .sampleLoadNote{display:block;font-size:12px;line-height:1.5;color:#756d87;margin:0 6px 9px}
 #modal:has(video.sampleLarge) .sampleLoadNote{margin:0 0 9px}
@@ -540,8 +544,7 @@ function previewButtons(i){
 const recentSamples=new Map()
 let sampleTimer, pendingClip
 function stopSample(root){
- const video=root?.querySelector('video.sampleLarge')
- if(video){video.pause();video.remove()}
+ root?.querySelectorAll('video.sampleLarge').forEach(video=>{video.pause();video.remove()})
 }
 function hideSample(){
  clearTimeout(sampleTimer)
@@ -551,14 +554,28 @@ function hideSample(){
  panel?.remove()
 }
 function playSample(root,btn){
+ const note=document.createElement('small')
+ note.className='sampleLoadNote'
+ note.textContent='视频较大，加载时间较长，请稍等'
+ root.append(note)
  const key=btn.dataset.clip
+ const label=btn.getAttribute('aria-label').slice(2)+'示例'
+ if(key==='vbridger'){
+   const pair=document.createElement('div')
+   pair.className='samplePair'
+   root.append(pair)
+   playClip(pair,'vbridger-portrait-320.mp4',label+' 1')
+   playClip(pair,'vbridger-320-15-v2.mp4',label+' 2')
+ }else playClip(root,key+'-320-15-v3.mp4',label)
+}
+function playClip(root,key,label){
  let video=recentSamples.get(key)
  if(!video||video.error){
    video=document.createElement('video')
    video.className='sampleLarge'
-   video.setAttribute('aria-label',btn.getAttribute('aria-label').slice(2)+'示例')
+   video.setAttribute('aria-label',label)
    video.muted=video.loop=video.playsInline=true
-   video.src=key+'-320-15-'+(key==='vbridger'?'v2':'v3')+'.mp4'
+   video.src=key
  }else if(video.readyState)video.currentTime=0
  recentSamples.delete(key)
  recentSamples.set(key,video)
@@ -568,11 +585,8 @@ function playSample(root,btn){
    recentSamples.delete(first)
    old.pause();old.removeAttribute('src');old.load()
  }
- const note=document.createElement('small')
- note.className='sampleLoadNote'
- note.textContent='视频较大，加载时间较长，请稍等'
- root.append(note,video)
- video.onerror=()=>{if(video.parentNode===root){note.remove();video.replaceWith('视频加载失败，请稍后再试。')}}
+ root.append(video)
+ video.onerror=()=>{if(video.parentNode===root){video.replaceWith('视频加载失败，请稍后再试。')}}
  video.play().catch(()=>{if(video.isConnected)video.controls=true})
 }
 function bindExpressionSample(row){
@@ -600,6 +614,13 @@ function bindExpressionSample(row){
    document.body.append(panel)
    playSample(panel,btn)
    const rect=row.getBoundingClientRect()
+   if(panel.querySelector('.samplePair')){
+     const overhead=panel.offsetHeight-panel.querySelector('.samplePair').offsetHeight+10
+     const mid=rect.top+rect.height/2
+     const available=Math.min(innerHeight-32,Math.max(420,2*Math.min(mid,innerHeight-mid)-32))
+     const room=Math.max(2,available-overhead-2)
+     panel.style.width=Math.min(size,22+Math.floor(room/2))+'px'
+   }
    const height=panel.getBoundingClientRect().height
    const centered=rect.top+(rect.height-height)/2
    panel.style.top=Math.max(16,Math.min(centered,innerHeight-height-16))+'px'
