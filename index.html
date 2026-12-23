@@ -291,8 +291,10 @@ body:not(.quoting) .dock{display:none}
 #expressionSample video,.sampleLarge{aspect-ratio:1;display:block;width:100%;border-radius:12px;object-fit:contain;max-height:72vh}
 .samplePair{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 .samplePair video{min-width:0;height:auto}
+@media (min-width:851px) and (hover:hover){
 #modal:has(.samplePair video.sampleLarge){width:676px;max-width:96vw}
 #modal .samplePair{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 #expressionSample b{display:block;padding:4px 6px 6px;color:var(--p)}
 .sampleLoadNote{display:block;font-size:12px;line-height:1.5;color:#756d87;margin:0 6px 9px}
 #modal:has(video.sampleLarge) .sampleLoadNote{margin:0 0 9px}
