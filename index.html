@@ -558,7 +558,7 @@ function playSample(root,btn){
    video.className='sampleLarge'
    video.setAttribute('aria-label',btn.getAttribute('aria-label').slice(2)+'示例')
    video.muted=video.loop=video.playsInline=true
-   video.src=key+'-320-15-v2.mp4'
+   video.src=key+'-320-15-'+(key==='vbridger'?'v2':'v3')+'.mp4'
  }else if(video.readyState)video.currentTime=0
  recentSamples.delete(key)
  recentSamples.set(key,video)
