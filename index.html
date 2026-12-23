@@ -301,6 +301,9 @@ body:not(.quoting) .dock{display:none}
 #rows .sampleChoices{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}#rows .sampleChoices .sampleBtn{margin:0;min-height:29px;padding:4px 8px}#rows .sampleBtn:is(:hover,:focus-visible){background:#6746cf;color:white}
 #rows .sampleBtn{display:inline-flex;align-items:center;background:#f1edff;color:#6543be;border-radius:20px;font-size:12px;padding:4px 9px;margin-left:6px;white-space:nowrap;vertical-align:middle}
 @media(hover:hover){#rows .row:has(.sampleBtn):hover{background:#f8f6ff}}
+</style><style>
+.item .tailOption{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--p);font-weight:600;cursor:pointer;margin:4px 0;min-height:26px;line-height:1.5}
+.item .tailOption input{accent-color:var(--p);margin:0;width:16px;height:16px;flex:none}
 </style></head>
 <body><header><div class="wrap top"><strong><span class="brand"></span>Yoka Studio</strong><nav><a href="#services">服务价格</a><a href="#guide">委托指南</a><a href="#quote">算报价</a></nav></div></header>
 <div class="intro"><div class="wrap scene"><div class="bio">
@@ -498,7 +501,7 @@ const items=[
 ['动态表情按键',0,'star','按复杂度另行报价'],
 ['VBridger 全套口型',400,'mouth','含鼓脸、歪嘴等，不含吐舌（另计）'],
 ['吐舌',200,'tongue','需要合适的吐舌图层'],
-['兽耳',100,'pet'],['兽尾',100,'pet','含 2 套动画切换'],['角',200,'crown','按复杂度浮动'],['眼镜',150,'eye','按复杂度浮动'],['帽子',200,'crown','按复杂度浮动'],
+['兽耳',100,'pet'],['兽尾',100,'pet','笑时尾巴摇得更快，生气时竖起炸毛。'],['角',200,'crown','按复杂度浮动'],['眼镜',150,'eye','按复杂度浮动'],['帽子',200,'crown','按复杂度浮动'],
 ['单臂 / 对称双臂',150,'user','',100],['不对称双臂',300,'user','',200],
 ['手捕',1000,'hand'],
 ['流泪动画',200,'puff','XYZ 轴垂直掉落'],['走路动画',800,'star','',500],['其他动画',0,'star','按复杂度另行报价'],
@@ -648,17 +651,24 @@ function bindExpressionSample(row){
 }
 for(const evt of ['resize','scroll','blur'])window.addEventListener(evt,hideSample,{passive:true})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideSample()})
+const tailFee=300
+const tailOption='<label class="tailOption"><input type="checkbox" id="tailLink">联动五官表情 +'+cash(tailFee)+'</label>'
 function renderRows(){
  $('rows').innerHTML=items.map(([name,p,k,h],i)=>{
  const color=colors[i%colors.length]
- return `<div class="row"><div class="item"><span style="display:flex;color:${color};background:${color}18;border-radius:11px">${icon(k)}</span><div>${name}<small id="hint${i}"></small>${previewButtons(i)}</div></div><div class="cost" id="price${i}"></div><div class="step"><button aria-label="减少 ${name}" data-add="-1">${icon('minus')}</button><input type="number" inputmode="numeric" min="0" max="99" aria-label="${name} 数量" value="${counts[i]}"><button aria-label="增加 ${name}" data-add="1">${icon('plus')}</button></div></div>`
+ return `<div class="row"><div class="item"><span style="display:flex;color:${color};background:${color}18;border-radius:11px">${icon(k)}</span><div>${name}${name==='兽尾'?tailOption:''}<small id="hint${i}"></small>${previewButtons(i)}</div></div><div class="cost" id="price${i}"></div><div class="step"><button aria-label="减少 ${name}" data-add="-1">${icon('minus')}</button><input type="number" inputmode="numeric" min="0" max="99" aria-label="${name} 数量" value="${counts[i]}"><button aria-label="增加 ${name}" data-add="1">${icon('plus')}</button></div></div>`
  }).join('')
  Array.from($('rows').children).forEach((el,i)=>{
  if(previewClips[i])bindExpressionSample(el)
- let input=el.querySelector('input')
- input.oninput=()=>{counts[i]=qty(input.value);update()}
+ const input=el.querySelector('.step input')
+ const link=el.querySelector('#tailLink')
+ if(link)link.onchange=()=>{
+   if(link.checked&&!counts[i])input.value=counts[i]=1
+   update()
+ }
+ input.oninput=()=>{counts[i]=qty(input.value);if(link&&!counts[i])link.checked=false;update()}
  input.onblur=()=>input.value=counts[i]
- el.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{counts[i]=qty(counts[i]+Number(b.dataset.add));input.value=counts[i];update()})
+ el.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{counts[i]=qty(counts[i]+Number(b.dataset.add));input.value=counts[i];if(link&&!counts[i])link.checked=false;update()})
  })
 }
 let mode='rig',frame=0,action=0
@@ -911,6 +921,10 @@ function estimate(){
   if(!p)pending=true
   extra+=amount
   lines.push([name+' × '+n,[lineHint(i,n),bill>1&&p?cash(p)+' × '+bill:''].filter(Boolean).join(' · '),!p?'另行报价':amount?cash(amount):'已包含'])
+  if(name==='兽尾'&&$('tailLink').checked){
+   extra+=tailFee
+   lines.push(['兽尾联动五官表情','',cash(tailFee)])
+  }
  })
  if(m.layerNote)lines.push(['PSD 图层',m.layerNote,cash(m.layer)])
  let sub=m.base+extra+m.layer
