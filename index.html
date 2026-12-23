@@ -470,6 +470,7 @@ const paths={
 pen:'M14 5l5 5M4 20l5-1L21 7l-5-5L4 14z',
 clock:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2',
 plus:'M5 12h14M12 5v14',minus:'M5 12h14',x:'M6 6l12 12M18 6L6 18',
+hand:'M8 12V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7c-3 0-5-1-7-4l-3-5a1.6 1.6 0 0 1 2.6-1.8L8 14v-2',
 user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M5 21v-2a7 5 0 0 1 14 0v2',
 layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
 grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -499,6 +500,7 @@ const items=[
 ['吐舌',200,'tongue','需要合适的吐舌图层'],
 ['兽耳',100,'pet'],['兽尾',100,'pet','含 2 套动画切换'],['角',200,'crown','按复杂度浮动'],['眼镜',150,'eye','按复杂度浮动'],['帽子',200,'crown','按复杂度浮动'],
 ['单臂 / 对称双臂',150,'user','',100],['不对称双臂',300,'user','',200],
+['手捕',1000,'hand'],
 ['流泪动画',200,'puff','XYZ 轴垂直掉落'],['走路动画',800,'star','',500],['其他动画',0,'star','按复杂度另行报价'],
 ['额外发型',700,'hair','旧模换新衣适用',300],['额外服装',1000,'shirt','旧模换新衣适用',500],
 ['大小变',800,'layers','正比起价，可定格在任意体型',0],['身体前倾',600,'user','靠近或远离镜头',300],
@@ -518,10 +520,10 @@ function price(i){
  const t=indexOfSelect('type')
  return t===3?0:t===2?(items[i][4]??items[i][1]):items[i][1]
 }
-const starting=i=>![0,2,3,11].includes(i)
+const starting=i=>![0,2,3].includes(i)&&items[i][0]!=='流泪动画'
 const charged=(i,n)=>i===0?Math.max(0,n-3):n
-const hint=i=>indexOfSelect('type')===3?'桌宠功能需单独确认':i===16&&indexOfSelect('type')===2?'按实际需求确认':items[i][3]||''
-const lineHint=(i,n)=>i===0&&price(i)?'赠送 '+Math.min(3,n)+' 个':i===2?'不含吐舌':i===11?'XYZ 轴垂直掉落':''
+const hint=i=>indexOfSelect('type')===3?'桌宠功能需单独确认':items[i][0]==='大小变'&&indexOfSelect('type')===2?'按实际需求确认':items[i][3]||''
+const lineHint=(i,n)=>i===0&&price(i)?'赠送 '+Math.min(3,n)+' 个':i===2?'不含吐舌':items[i][0]==='流泪动画'?'XYZ 轴垂直掉落':''
 function model(){
  const t=indexOfSelect('type'),r=indexOfSelect('rush'),layers=Math.min(99999,Math.max(0,Math.floor(+$('layers').value||0)))
  return {title:types[t]+(t===3?'':'建模'),base:bases[t],min:[0,20,100][r],max:r?100:0,rush:r===1?'插档 ×1.2–2':'当天速通 ×2',layer:Math.floor(Math.max(0,layers-500)/50)*100,layerNote:layers?layers+' 层':'',t}
