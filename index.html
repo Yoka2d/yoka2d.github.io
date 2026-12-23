@@ -284,7 +284,7 @@ body:not(.quoting) .dock{display:none}
 #toast{max-width:92vw;width:max-content;text-align:center;pointer-events:none}
 </style><style>
 #expressionSample{position:fixed;z-index:30;pointer-events:none;background:white;border:1px solid #e3dafc;border-radius:18px;padding:10px;box-shadow:0 12px 42px #37266924}
-#modal:has(video.sampleLarge){width:min(92vw,282px)}
+#modal:has(video.sampleLarge){width:346px;max-width:96vw}
 #modal:has(video.sampleLarge) #content{padding:0 12px 12px}
 #modal:has(video.sampleLarge) .title{padding:12px}
 #modal:has(video.sampleLarge) #heading{font-size:15px}
@@ -588,7 +588,7 @@ function bindExpressionSample(row){
    panel.id='expressionSample'
    panel.dataset.clip=btn.dataset.clip
    panel.setAttribute('aria-hidden','true')
-   const size=Math.min(278,document.documentElement.clientWidth-left-8,innerHeight-110)
+   const size=Math.min(342,document.documentElement.clientWidth-left-8,innerHeight-110)
    Object.assign(panel.style,{width:size+'px',left:left+'px'})
    panel.innerHTML='<b>'+title(btn)+'</b>'
    document.body.append(panel)
